@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { getConcepts } from "../../lib/api";
+
+const categoryFilter = Astro.url.searchParams.get("category") ?? "";
+const { concepts } = await getConcepts();
+const categories = [...new Set(concepts.map((concept) => concept.category))].sort();
+const filtered = categoryFilter ? concepts.filter((concept) => concept.category === categoryFilter) : concepts;
+
+const grouped = new Map<string, typeof concepts>();
+for (const concept of filtered) {
+  const list = grouped.get(concept.category) ?? [];
+  list.push(concept);
+  grouped.set(concept.category, list);
+}
+---
+
+<BaseLayout
+  title="Concepts — Engineer Daily"
+  description="A working glossary of system design concepts: simple explanation, advanced detail, failure modes, and interview questions."
+  section="concepts"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Concept library</span>
+      <span class="mono muted">{concepts.length} concepts</span>
+    </div>
+    <h1>The ideas behind the systems</h1>
+    <p class="lede">
+      Each concept starts with the simplest true explanation, then adds the detail an interview actually probes:
+      trade-offs, failure modes, and where it breaks.
+    </p>
+  </header>
+
+  <div class="filter-bar">
+    <a href="/concepts" aria-current={!categoryFilter ? "true" : undefined}>All</a>
+    {categories.map((category) => (
+      <a href={`/concepts?category=${encodeURIComponent(category)}`} aria-current={categoryFilter === category ? "true" : undefined}>
+        {category}
+      </a>
+    ))}
+  </div>
+
+  {filtered.length === 0 ? (
+    <EmptyState title="No concepts in this category" actionHref="/concepts" actionLabel="Show all" />
+  ) : (
+    [...grouped.entries()].map(([category, list]) => (
+      <section>
+        <div class="section-head">
+          <h2>{category}</h2>
+          <span class="mono muted">{list.length} concepts</span>
+        </div>
+        <div class="grid-3">
+          {list.map((concept) => (
+            <a class="card card-link" data-tone="green" href={`/concepts/${concept.id}`}>
+              <h3 style="font-size: 19px;">{concept.name}</h3>
+              <p class="muted" style="font-size: 14px; margin-top: 8px;">{concept.simpleExplanation}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  )}
+</BaseLayout>

@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import NewsExplorer from "../../components/NewsExplorer.tsx";
+import { getNews } from "../../lib/api";
+
+const url = Astro.url;
+const category = url.searchParams.get("category") ?? "all";
+const domain = url.searchParams.get("domain") ?? "all";
+const q = url.searchParams.get("q") ?? "";
+
+const { articles, total } = await getNews({ limit: 100 });
+---
+
+<BaseLayout
+  title="News — Engineer Daily"
+  description="Every story in the source registry: AI, engineering, infrastructure, research, policy, and open source."
+  section="news"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">The feed</span>
+      <span class="mono muted">{total} stories ingested</span>
+    </div>
+    <h1>All the signal, none of the scroll</h1>
+    <p class="lede">
+      A deduplicated view of everything the registry has fetched recently. Filter by domain, category, or headline.
+      The daily edition is the curated layer; this is the raw material.
+    </p>
+  </header>
+
+  <div style="margin-top: 26px;">
+    <NewsExplorer
+      client:load
+      articles={articles}
+      initialCategory={category}
+      initialDomain={domain}
+      initialQuery={q}
+    />
+  </div>
+</BaseLayout>

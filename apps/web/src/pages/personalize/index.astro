@@ -1,0 +1,127 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FollowButton from "../../components/FollowButton.astro";
+import { getCompanies, getConcepts } from "../../lib/api";
+import { DOMAIN_LABELS, DOMAIN_TONES } from "../../lib/types";
+
+const [companiesResponse, conceptsResponse] = await Promise.all([
+  getCompanies({ limit: 200 }),
+  getConcepts(),
+]);
+
+const companies = (companiesResponse.companies ?? []).slice().sort((a, b) => a.name.localeCompare(b.name));
+const concepts = (conceptsResponse.concepts ?? []).slice(0, 90);
+const topics = Object.entries(DOMAIN_LABELS);
+---
+
+<BaseLayout
+  title="Personalize — Engineer Daily"
+  description="Follow the companies, topics, and concepts you care about. The daily edition adapts to you."
+  section="personalize"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Your interests</span>
+      <span class="mono muted" id="follow-summary">0 followed</span>
+    </div>
+    <h1>Make it yours</h1>
+    <p class="lede">
+      Follow companies, topics, and concepts. The <strong>For you</strong> band on the homepage then surfaces the
+      day's stories that match — and nothing else changes.
+    </p>
+  </header>
+
+  <section class="interest-section">
+    <div class="section-head" data-tone="slate">
+      <h2>Topics</h2>
+    </div>
+    <div class="tag-row chip-row">
+      {topics.map(([key, label]) => (
+        <FollowButton kind="domains" id={key} name={label} size="sm" tone={DOMAIN_TONES[key] ?? "slate"} />
+      ))}
+    </div>
+  </section>
+
+  <section class="interest-section">
+    <div class="section-head" data-tone="blue">
+      <h2>Companies</h2>
+      <span class="mono muted" style="font-size: 12px;">{companies.length} in the library</span>
+    </div>
+    <div class="interest-filter-row">
+      <input
+        class="filter-input"
+        id="interest-filter"
+        type="search"
+        placeholder="Find a company or concept…"
+        aria-label="Find a company or concept"
+      />
+    </div>
+    <div class="chip-grid">
+      {companies.map((company) => (
+        <div class="chip-item" data-filter-text={`${company.name} ${company.sectors.join(" ")}`}>
+          <FollowButton kind="companies" id={company.id} name={company.name} size="sm" tone="blue" />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="interest-section">
+    <div class="section-head" data-tone="green">
+      <h2>Concepts</h2>
+      <span class="mono muted" style="font-size: 12px;">Follow what you want to learn next</span>
+    </div>
+    <div class="chip-grid">
+      {concepts.map((concept) => (
+        <div class="chip-item" data-filter-text={`${concept.name} ${concept.category}`}>
+          <FollowButton kind="concepts" id={concept.id} name={concept.name} size="sm" tone="green" />
+        </div>
+      ))}
+    </div>
+    <p class="muted" id="filter-empty" style="font-size: 14px;" hidden>
+      No match. Try a shorter search.
+    </p>
+  </section>
+
+  <section class="interest-section">
+    <div class="card flat" data-tone="rust">
+      <p class="kicker neutral">How this works</p>
+      <p style="font-size: 14px; margin: 0;" class="muted">
+        Interests, saved stories, and your streak live in this browser — no account, no tracking. Syncing across
+        devices is planned. You can unfollow anything by tapping it again.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { followCount, subscribe } from "../../lib/progress";
+
+  const summary = document.getElementById("follow-summary");
+  const input = document.getElementById("interest-filter") as HTMLInputElement | null;
+  const empty = document.getElementById("filter-empty");
+  const items = Array.from(document.querySelectorAll<HTMLElement>("[data-filter-text]"));
+
+  const renderSummary = () => {
+    if (!summary) return;
+    const total = followCount();
+    const next = total === 1 ? "1 followed" : `${total} followed`;
+    if (summary.textContent !== next) summary.textContent = next;
+  };
+
+  const applyFilter = () => {
+    if (!input) return;
+    const query = input.value.trim().toLowerCase();
+    let visible = 0;
+    for (const item of items) {
+      const match =
+        query.length === 0 || (item.getAttribute("data-filter-text") || "").toLowerCase().includes(query);
+      item.hidden = !match;
+      if (match) visible += 1;
+    }
+    if (empty) empty.hidden = visible > 0;
+  };
+
+  if (input) input.addEventListener("input", applyFilter);
+  renderSummary();
+  subscribe(renderSummary);
+</script>

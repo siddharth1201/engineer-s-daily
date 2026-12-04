@@ -1,0 +1,137 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SaveButton from "../../components/SaveButton.astro";
+import { search } from "../../lib/api";
+import type { SearchResult } from "../../lib/types";
+
+const q = (Astro.url.searchParams.get("q") ?? "").trim();
+const type = Astro.url.searchParams.get("type") ?? "";
+
+const hasQuery = q.length >= 2;
+const response = hasQuery ? await search(q, type || undefined) : { query: q, results: [], total: 0 };
+
+const TYPE_LABELS: Record<string, string> = {
+  article: "Story",
+  company: "Company",
+  concept: "Concept",
+  lesson: "Lesson",
+  path: "Path",
+};
+
+const TYPE_ORDER = ["article", "concept", "company", "lesson", "path"];
+const TYPE_TONES: Record<string, string> = {
+  article: "violet",
+  concept: "green",
+  company: "blue",
+  lesson: "sky",
+  path: "sky",
+};
+const groups = new Map<string, SearchResult[]>();
+for (const result of response.results) {
+  const list = groups.get(result.type) ?? [];
+  list.push(result);
+  groups.set(result.type, list);
+}
+const orderedGroups = [...groups.entries()].sort(
+  (a, b) => TYPE_ORDER.indexOf(a[0]) - TYPE_ORDER.indexOf(b[0]),
+);
+
+function plain(snippet: string): string {
+  return snippet.replace(/<\/?mark>/g, "").replace(/\s+/g, " ").trim();
+}
+
+const suggestions = ["consistency", "sharding", "caching", "vector database", "Anthropic", "transformers"];
+---
+
+<BaseLayout
+  title={hasQuery ? `Search: ${q} — Engineer Daily` : "Search — Engineer Daily"}
+  description="Search every story, company, concept, lesson, and learning path in Engineer Daily."
+  section="search"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Search</span>
+      {hasQuery && <span class="mono muted">{response.total} results for “{q}”</span>}
+    </div>
+    <h1>Find the thread</h1>
+    <p class="lede">
+      One index across the news feed, company library, concept glossary, and curriculum. Search for a system, a
+      company, or a question you are trying to answer.
+    </p>
+
+    <form class="search-page-form" method="get" action="/search" role="search">
+      <input
+        type="search"
+        name="q"
+        value={q}
+        placeholder="Search concepts, companies, lessons, stories…"
+        aria-label="Search Engineer Daily"
+        autofocus
+      />
+      <button class="button" type="submit">Search</button>
+    </form>
+  </header>
+
+  {!hasQuery ? (
+    <div style="margin-top: 30px;">
+      <p class="mono muted" style="margin-bottom: 12px;">Try one of these</p>
+      <div class="tag-row">
+        {suggestions.map((item) => (
+          <a class="tag" href={`/search?q=${encodeURIComponent(item)}`}>{item}</a>
+        ))}
+      </div>
+      <div class="empty" style="margin-top: 28px; text-align: left;">
+        <h3>How search works</h3>
+        <p style="margin-bottom: 0;">
+          Queries run against an FTS5 index with prefix matching. Every result links back to its canonical page or the
+          original source, so you can always see the full context.
+        </p>
+      </div>
+    </div>
+  ) : response.results.length === 0 ? (
+    <div class="empty" style="margin-top: 30px;">
+      <h3>No results for “{q}”</h3>
+      <p>Try a shorter query, or browse the <a href="/concepts">concept library</a> and <a href="/news">news feed</a> directly.</p>
+    </div>
+  ) : (
+    <div style="margin-top: 30px;">
+      {orderedGroups.map(([groupType, results]) => (
+        <section>
+          <div class="section-head" data-tone={TYPE_TONES[groupType] ?? "slate"}>
+            <h2>{TYPE_LABELS[groupType] ?? groupType}</h2>
+            <span class="mono muted">{results.length} results</span>
+          </div>
+          <ul class="compact-list">
+            {results.map((result) => (
+              <li>
+                {result.href ? (
+                  <a
+                    href={result.href}
+                    target={result.type === "article" ? "_blank" : undefined}
+                    rel={result.type === "article" ? "noopener noreferrer" : undefined}
+                  >
+                    {result.title}
+                    {result.type === "article" && " ↗"}
+                  </a>
+                ) : (
+                  <span style="font-weight: 600;">{result.title}</span>
+                )}
+                {result.type === "article" && result.href && (
+                  <SaveButton
+                    id={result.id}
+                    title={result.title}
+                    url={result.href}
+                    source="Search"
+                    summary={plain(result.snippet)}
+                    compact
+                  />
+                )}
+                {result.snippet && <span class="meta" style="text-transform: none; letter-spacing: 0;">{plain(result.snippet)}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )}
+</BaseLayout>

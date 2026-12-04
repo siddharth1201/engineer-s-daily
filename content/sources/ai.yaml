@@ -1,0 +1,926 @@
+# AI source registry
+#
+# A source is configuration, not code. Add, pause, or re-rank a source here.
+# Run `npm run content:validate` after editing.
+#
+# Tiers:
+#   1 = official company/research channels (fastest, highest trust)
+#   2 = press, analysis, newsletters
+#   3 = research indexes, aggregators, community
+#
+# Domains: research, models, coding, content, agents, infrastructure,
+#          enterprise, consumer, safety, open-source
+
+# ── Tier 1: frontier labs and AI companies ─────────────────────────────────
+
+- id: openai
+  name: OpenAI
+  homepage: "https://openai.com"
+  feedUrl: "https://openai.com/news/rss.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [models, research, coding, consumer]
+  official: true
+  reputation: 0.98
+  fetchIntervalMinutes: 15
+  companySlug: openai
+  region: us
+
+- id: anthropic
+  name: Anthropic
+  homepage: "https://www.anthropic.com/news"
+  feedUrl: "https://www.anthropic.com/news"
+  urlPattern: "^https://www\\.anthropic\\.com/(news/[a-z0-9-]+|claude-[a-z0-9-]+|features/[a-z0-9-]+)$"
+  adapter: html
+  tier: 1
+  category: ai
+  domains: [models, research, safety]
+  official: true
+  reputation: 0.98
+  fetchIntervalMinutes: 15
+  companySlug: anthropic
+  region: us
+
+- id: google-deepmind
+  name: Google DeepMind
+  homepage: "https://deepmind.google"
+  feedUrl: "https://deepmind.google/blog/rss.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [research, models, safety]
+  official: true
+  reputation: 0.97
+  fetchIntervalMinutes: 30
+  companySlug: google-deepmind
+  region: uk
+
+- id: google-ai
+  name: Google AI Blog
+  homepage: "https://blog.google/technology/ai/"
+  feedUrl: "https://blog.google/technology/ai/rss/"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [models, consumer, enterprise]
+  official: true
+  reputation: 0.93
+  fetchIntervalMinutes: 30
+  companySlug: google-deepmind
+  region: us
+
+- id: meta-ai
+  name: Meta Engineering
+  homepage: "https://engineering.fb.com/"
+  feedUrl: "https://engineering.fb.com/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  domains: [infrastructure, open-source]
+  official: true
+  reputation: 0.95
+  fetchIntervalMinutes: 30
+  companySlug: meta-ai
+  region: us
+
+- id: microsoft-ai
+  name: Microsoft AI Blog
+  homepage: "https://blogs.microsoft.com/ai/"
+  feedUrl: "https://news.microsoft.com/source/topics/ai/feed/"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [enterprise, models, infrastructure]
+  official: true
+  reputation: 0.92
+  fetchIntervalMinutes: 30
+  companySlug: microsoft-ai
+  region: us
+
+- id: nvidia
+  name: NVIDIA Blog
+  homepage: "https://blogs.nvidia.com"
+  feedUrl: "https://blogs.nvidia.com/feed/"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [infrastructure, models, research]
+  official: true
+  reputation: 0.93
+  fetchIntervalMinutes: 30
+  companySlug: nvidia
+  region: us
+
+- id: huggingface
+  name: Hugging Face Blog
+  homepage: "https://huggingface.co/blog"
+  feedUrl: "https://huggingface.co/blog/feed.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [open-source, models, coding]
+  official: true
+  reputation: 0.94
+  fetchIntervalMinutes: 30
+  companySlug: huggingface
+  region: global
+
+- id: mistral
+  name: Mistral AI
+  homepage: "https://mistral.ai/news"
+  feedUrl: "https://mistral.ai/news"
+  urlPattern: "^https://mistral\\.ai/news/[a-z0-9-]+/?$"
+  adapter: html
+  tier: 1
+  category: ai
+  domains: [models, open-source, enterprise]
+  official: true
+  reputation: 0.92
+  fetchIntervalMinutes: 30
+  companySlug: mistral-ai
+  region: eu
+
+- id: cohere
+  name: Cohere
+  homepage: "https://cohere.com/blog"
+  feedUrl: "https://cohere.com/blog/rss.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [enterprise, models]
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 60
+  companySlug: cohere
+  region: ca
+
+- id: elevenlabs
+  name: ElevenLabs
+  homepage: "https://elevenlabs.io/blog"
+  feedUrl: "https://elevenlabs.io/blog/rss.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [content, models]
+  official: true
+  reputation: 0.87
+  fetchIntervalMinutes: 60
+  companySlug: elevenlabs
+  region: uk
+
+- id: perplexity
+  name: Perplexity
+  homepage: "https://www.perplexity.ai/hub/blog"
+  feedUrl: "https://www.perplexity.ai/hub/blog"
+  urlPattern: "^https://www\\.perplexity\\.ai/hub/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 1
+  category: ai
+  domains: [consumer, enterprise, models]
+  official: true
+  reputation: 0.88
+  fetchIntervalMinutes: 60
+  companySlug: perplexity
+  region: us
+
+- id: cursor
+  name: Cursor Blog
+  homepage: "https://cursor.com/blog"
+  feedUrl: "https://cursor.com/blog"
+  urlPattern: "^https://cursor\\.com/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 1
+  category: ai
+  domains: [coding, agents, models]
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 30
+  companySlug: anysphere
+  region: us
+
+- id: github-ai
+  name: GitHub AI & ML
+  homepage: "https://github.blog/ai-and-ml/"
+  feedUrl: "https://github.blog/ai-and-ml/feed/"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [coding, agents, open-source]
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 60
+  companySlug: github
+  region: us
+
+- id: cloudflare-ai
+  name: Cloudflare AI
+  homepage: "https://blog.cloudflare.com/tag/ai/"
+  feedUrl: "https://blog.cloudflare.com/tag/ai/rss/"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [infrastructure, agents, coding]
+  official: true
+  reputation: 0.91
+  fetchIntervalMinutes: 30
+  companySlug: cloudflare
+  region: us
+
+- id: aws-ml
+  name: AWS Machine Learning Blog
+  homepage: "https://aws.amazon.com/blogs/machine-learning/"
+  feedUrl: "https://aws.amazon.com/blogs/machine-learning/feed/"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [infrastructure, enterprise, models]
+  official: true
+  reputation: 0.89
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: azure-ai
+  name: Azure AI Blog
+  homepage: "https://azure.microsoft.com/en-us/blog/tag/ai/"
+  feedUrl: "https://azure.microsoft.com/en-us/blog/tag/ai/feed/"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [infrastructure, enterprise]
+  official: true
+  reputation: 0.88
+  fetchIntervalMinutes: 60
+  companySlug: microsoft-ai
+  region: us
+
+- id: ibm-research
+  name: IBM Research
+  homepage: "https://research.ibm.com/blog"
+  feedUrl: "https://research.ibm.com/blog"
+  urlPattern: "^https://research\\.ibm\\.com/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 1
+  category: ai
+  domains: [research, enterprise, infrastructure]
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: sakana
+  name: Sakana AI
+  homepage: "https://sakana.ai/blog/"
+  feedUrl: "https://sakana.ai/blog/"
+  urlPattern: "^https://sakana\\.ai/[a-z0-9]+(?:-[a-z0-9]+)+/$"
+  adapter: html
+  tier: 1
+  category: ai
+  domains: [research, models]
+  official: true
+  reputation: 0.88
+  fetchIntervalMinutes: 60
+  companySlug: sakana-ai
+  region: jp
+
+- id: allen-ai
+  name: Allen Institute for AI
+  homepage: "https://allenai.org/blog"
+  feedUrl: "https://allenai.org/rss.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [research, open-source, models]
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: eleuther
+  name: EleutherAI
+  homepage: "https://blog.eleuther.ai"
+  feedUrl: "https://blog.eleuther.ai"
+  urlPattern: "^https://blog\\.eleuther\\.ai/[a-z0-9-]+/$"
+  adapter: html
+  tier: 1
+  category: ai
+  domains: [research, open-source, models]
+  official: true
+  reputation: 0.86
+  fetchIntervalMinutes: 120
+  region: global
+
+- id: together
+  name: Together AI
+  homepage: "https://www.together.ai/blog"
+  feedUrl: "https://www.together.ai/blog/rss.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [infrastructure, open-source, models]
+  official: true
+  reputation: 0.88
+  fetchIntervalMinutes: 60
+  companySlug: together-ai
+  region: us
+
+- id: scale-ai
+  name: Scale AI
+  homepage: "https://scale.com/blog"
+  feedUrl: "https://scale.com/blog/rss.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [enterprise, research]
+  official: true
+  reputation: 0.85
+  fetchIntervalMinutes: 120
+  companySlug: scale-ai
+  region: us
+
+- id: databricks-ai
+  name: Databricks Blog
+  homepage: "https://www.databricks.com/blog"
+  feedUrl: "https://www.databricks.com/feed"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [enterprise, infrastructure, models]
+  official: true
+  reputation: 0.89
+  fetchIntervalMinutes: 60
+  companySlug: databricks
+  region: us
+
+- id: qwen
+  name: Qwen
+  homepage: "https://qwenlm.github.io/blog/"
+  feedUrl: "https://qwenlm.github.io/blog/index.xml"
+  adapter: rss
+  tier: 1
+  category: ai
+  domains: [models, open-source, coding]
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 60
+  companySlug: alibaba-qwen
+  region: cn
+
+# ── Tier 3: research indexes and labs ──────────────────────────────────────
+
+- id: arxiv-ai
+  name: arXiv cs.AI
+  homepage: "https://arxiv.org/list/cs.AI/recent"
+  feedUrl: "http://export.arxiv.org/rss/cs.AI"
+  adapter: arxiv
+  tier: 3
+  category: ai
+  domains: [research]
+  reputation: 0.85
+  fetchIntervalMinutes: 360
+  region: global
+
+- id: arxiv-lg
+  name: arXiv cs.LG
+  homepage: "https://arxiv.org/list/cs.LG/recent"
+  feedUrl: "http://export.arxiv.org/rss/cs.LG"
+  adapter: arxiv
+  tier: 3
+  category: ai
+  domains: [research, models]
+  reputation: 0.85
+  fetchIntervalMinutes: 360
+  region: global
+
+- id: arxiv-cl
+  name: arXiv cs.CL
+  homepage: "https://arxiv.org/list/cs.CL/recent"
+  feedUrl: "http://export.arxiv.org/rss/cs.CL"
+  adapter: arxiv
+  tier: 3
+  category: ai
+  domains: [research, models]
+  reputation: 0.85
+  fetchIntervalMinutes: 360
+  region: global
+
+- id: papers-with-code
+  name: Papers with Code
+  homepage: "https://paperswithcode.com"
+  feedUrl: "https://paperswithcode.com/rss.xml"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, models, coding]
+  reputation: 0.83
+  fetchIntervalMinutes: 360
+  region: global
+
+- id: google-research
+  name: Google Research Blog
+  homepage: "https://research.google/blog/"
+  feedUrl: "https://research.google/blog/rss/"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, models]
+  official: true
+  reputation: 0.91
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: microsoft-research
+  name: Microsoft Research
+  homepage: "https://www.microsoft.com/en-us/research/"
+  feedUrl: "https://www.microsoft.com/en-us/research/feed/"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, models]
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: meta-research
+  name: Meta Research
+  homepage: "https://research.facebook.com/"
+  feedUrl: "https://research.facebook.com/feed/"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, models]
+  official: true
+  reputation: 0.89
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: nvidia-research
+  name: NVIDIA Research
+  homepage: "https://research.nvidia.com/"
+  feedUrl: "https://research.nvidia.com/rss.xml"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, infrastructure]
+  official: true
+  reputation: 0.88
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: stanford-hai
+  name: Stanford HAI
+  homepage: "https://hai.stanford.edu/news"
+  feedUrl: "https://hai.stanford.edu/news/rss.xml"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, safety]
+  reputation: 0.86
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: berkeley-bair
+  name: Berkeley BAIR
+  homepage: "https://bair.berkeley.edu/blog/"
+  feedUrl: "https://bair.berkeley.edu/blog/feed.xml"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, models]
+  reputation: 0.86
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: mit-csail
+  name: MIT CSAIL
+  homepage: "https://www.csail.mit.edu/news"
+  feedUrl: "https://www.csail.mit.edu/rss.xml"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research]
+  reputation: 0.85
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: openai-research
+  name: OpenAI Research
+  homepage: "https://openai.com/research/"
+  feedUrl: "https://openai.com/news/rss.xml"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, models]
+  official: true
+  reputation: 0.96
+  fetchIntervalMinutes: 180
+  companySlug: openai
+  region: us
+
+- id: deepmind-research
+  name: DeepMind Research
+  homepage: "https://deepmind.google/research/"
+  feedUrl: "https://deepmind.google/blog/rss.xml"
+  adapter: rss
+  tier: 3
+  category: ai
+  domains: [research, models, safety]
+  official: true
+  reputation: 0.95
+  fetchIntervalMinutes: 180
+  companySlug: google-deepmind
+  region: uk
+
+# ── Tier 2: press, analysis, newsletters ───────────────────────────────────
+
+- id: the-verge-ai
+  name: The Verge AI
+  homepage: "https://www.theverge.com/ai-artificial-intelligence"
+  feedUrl: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [consumer, enterprise, models]
+  reputation: 0.86
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: techcrunch-ai
+  name: TechCrunch AI
+  homepage: "https://techcrunch.com/category/artificial-intelligence/"
+  feedUrl: "https://techcrunch.com/category/artificial-intelligence/feed/"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [enterprise, consumer, models]
+  reputation: 0.82
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: venturebeat-ai
+  name: VentureBeat AI
+  homepage: "https://venturebeat.com/category/ai/"
+  feedUrl: "https://venturebeat.com/category/ai/feed/"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [enterprise, models]
+  reputation: 0.8
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: ars-technica
+  name: Ars Technica
+  homepage: "https://arstechnica.com"
+  feedUrl: "https://feeds.arstechnica.com/arstechnica/technology-lab"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [consumer, safety, infrastructure]
+  reputation: 0.85
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: mit-tech-review
+  name: MIT Technology Review
+  homepage: "https://www.technologyreview.com"
+  feedUrl: "https://www.technologyreview.com/feed/"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [research, consumer, safety]
+  reputation: 0.87
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: wired-ai
+  name: Wired AI
+  homepage: "https://www.wired.com/tag/artificial-intelligence/"
+  feedUrl: "https://www.wired.com/feed/tag/ai/latest/rss"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [consumer, enterprise, safety]
+  reputation: 0.84
+  fetchIntervalMinutes: 60
+  region: us
+
+- id: semianalysis
+  name: SemiAnalysis
+  homepage: "https://www.semianalysis.com"
+  feedUrl: "https://www.semianalysis.com/feed"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [infrastructure, models]
+  reputation: 0.89
+  fetchIntervalMinutes: 120
+  region: global
+
+- id: import-ai
+  name: Import AI
+  homepage: "https://importai.substack.com"
+  feedUrl: "https://importai.substack.com/feed"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [research, policy, safety]
+  reputation: 0.88
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: tldr-ai
+  name: TLDR AI
+  homepage: "https://tldr.tech/ai"
+  feedUrl: "https://tldr.tech/api/rss/ai"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [models, coding, research]
+  reputation: 0.8
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: latent-space
+  name: Latent Space
+  homepage: "https://www.latent.space"
+  feedUrl: "https://www.latent.space/feed"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [coding, agents, infrastructure]
+  reputation: 0.85
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: interconnects
+  name: Interconnects
+  homepage: "https://www.interconnects.ai"
+  feedUrl: "https://www.interconnects.ai/feed"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [research, models, safety]
+  reputation: 0.87
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: simon-willison
+  name: Simon Willison
+  homepage: "https://simonwillison.net"
+  feedUrl: "https://simonwillison.net/atom/everything/"
+  adapter: atom
+  tier: 2
+  category: ai
+  domains: [coding, agents, models]
+  reputation: 0.88
+  fetchIntervalMinutes: 120
+  region: global
+
+- id: hacker-news-ai
+  name: Hacker News AI
+  homepage: "https://news.ycombinator.com"
+  feedUrl: "https://hnrss.org/newest?q=AI&points=50"
+  adapter: hn
+  tier: 2
+  category: ai
+  domains: [coding, research, infrastructure]
+  reputation: 0.72
+  fetchIntervalMinutes: 60
+  region: global
+
+- id: github-trending
+  name: GitHub Trending
+  homepage: "https://github.com/trending"
+  feedUrl: "https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [open-source, coding]
+  reputation: 0.7
+  fetchIntervalMinutes: 360
+  region: global
+
+# ── Tier 2: policy, safety, and governance ─────────────────────────────────
+
+- id: nist
+  name: NIST News
+  homepage: "https://www.nist.gov/news-events/news"
+  feedUrl: "https://www.nist.gov/news-events/news/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [safety, policy]
+  reputation: 0.9
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: eu-digital
+  name: EU Digital Strategy
+  homepage: "https://digital-strategy.ec.europa.eu"
+  feedUrl: "https://digital-strategy.ec.europa.eu/en/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [policy, safety]
+  reputation: 0.9
+  fetchIntervalMinutes: 360
+  region: eu
+
+- id: ftc
+  name: US FTC Press Releases
+  homepage: "https://www.ftc.gov/news-events/news/press-releases"
+  feedUrl: "https://www.ftc.gov/feeds/press-release.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [policy, safety]
+  reputation: 0.88
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: uk-dsit
+  name: UK DSIT News
+  homepage: "https://www.gov.uk/government/organisations/department-for-science-innovation-and-technology"
+  feedUrl: "https://www.gov.uk/search/news-and-communications.atom?organisations%5B%5D=department-for-science-innovation-and-technology"
+  adapter: atom
+  tier: 2
+  category: ai
+  domains: [policy, safety]
+  reputation: 0.88
+  fetchIntervalMinutes: 360
+  region: uk
+
+- id: ai-now
+  name: AI Now Institute
+  homepage: "https://ainowinstitute.org"
+  feedUrl: "https://ainowinstitute.org/feed"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [policy, safety]
+  reputation: 0.82
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: partnership-ai
+  name: Partnership on AI
+  homepage: "https://partnershiponai.org"
+  feedUrl: "https://partnershiponai.org/feed/"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [policy, safety]
+  reputation: 0.84
+  fetchIntervalMinutes: 360
+  region: global
+
+# ── Tier 2: open-source and developer infrastructure ───────────────────────
+
+- id: ollama
+  name: Ollama
+  homepage: "https://ollama.com/blog"
+  feedUrl: "https://ollama.com/blog/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [open-source, infrastructure, coding]
+  reputation: 0.83
+  fetchIntervalMinutes: 120
+  region: global
+
+- id: vllm
+  name: vLLM
+  homepage: "https://blog.vllm.ai"
+  feedUrl: "https://blog.vllm.ai"
+  urlPattern: "^https://blog\\.vllm\\.ai/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 2
+  category: ai
+  domains: [open-source, infrastructure]
+  reputation: 0.86
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: langchain
+  name: LangChain Blog
+  homepage: "https://blog.langchain.dev"
+  feedUrl: "https://blog.langchain.dev/rss/"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [agents, coding, open-source]
+  reputation: 0.8
+  fetchIntervalMinutes: 120
+  region: global
+
+- id: pytorch
+  name: PyTorch Blog
+  homepage: "https://pytorch.org/blog/"
+  feedUrl: "https://pytorch.org/feed/"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [open-source, models, research]
+  reputation: 0.88
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: tensorflow
+  name: TensorFlow Blog
+  homepage: "https://blog.tensorflow.org"
+  feedUrl: "https://blog.tensorflow.org/feeds/posts/default"
+  adapter: atom
+  tier: 2
+  category: ai
+  domains: [open-source, models]
+  reputation: 0.85
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: mlflow
+  name: MLflow
+  homepage: "https://mlflow.org/blog"
+  feedUrl: "https://mlflow.org/blog/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [open-source, infrastructure]
+  reputation: 0.8
+  fetchIntervalMinutes: 360
+  region: global
+
+- id: anyscale
+  name: Anyscale
+  homepage: "https://www.anyscale.com/blog"
+  feedUrl: "https://www.anyscale.com/blog/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [infrastructure, open-source]
+  reputation: 0.82
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: replicate
+  name: Replicate
+  homepage: "https://replicate.com/blog"
+  feedUrl: "https://replicate.com/blog"
+  urlPattern: "^https://replicate\\.com/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 2
+  category: ai
+  domains: [infrastructure, models, content]
+  reputation: 0.78
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: weaviate
+  name: Weaviate
+  homepage: "https://weaviate.io/blog"
+  feedUrl: "https://weaviate.io/blog/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [infrastructure, open-source, agents]
+  reputation: 0.76
+  fetchIntervalMinutes: 360
+  region: eu
+
+- id: pinecone
+  name: Pinecone
+  homepage: "https://www.pinecone.io/blog/"
+  feedUrl: "https://www.pinecone.io/blog/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [infrastructure, enterprise, agents]
+  reputation: 0.76
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: chroma
+  name: Chroma
+  homepage: "https://www.trychroma.com/blog"
+  feedUrl: "https://www.trychroma.com/blog"
+  urlPattern: "^https://www\\.trychroma\\.com/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 2
+  category: ai
+  domains: [infrastructure, open-source, agents]
+  reputation: 0.74
+  fetchIntervalMinutes: 360
+  region: us
+
+- id: wandb
+  name: Weights & Biases
+  homepage: "https://wandb.ai/fully-connected"
+  feedUrl: "https://wandb.ai/fully-connected/rss.xml"
+  adapter: rss
+  tier: 2
+  category: ai
+  domains: [infrastructure, research]
+  reputation: 0.8
+  fetchIntervalMinutes: 360
+  region: us

@@ -1,0 +1,79 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { getPath } from "../../lib/api";
+
+const slug = Astro.params.slug ?? "";
+const path = await getPath(slug);
+
+if (!path) {
+  return Astro.redirect("/learn");
+}
+---
+
+<BaseLayout title={`${path.title} — Engineer Daily`} description={path.description} section="learn">
+  <header class="masthead">
+    <div class="masthead-meta">
+      <a class="kicker" style="margin: 0;" href="/learn">← Learning paths</a>
+      <span class="mono muted">{path.level}</span>
+      <span class="mono muted">{path.estimatedHours} hours</span>
+    </div>
+    <h1>{path.title}</h1>
+    <p class="lede">{path.description}</p>
+  </header>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div>
+      <div class="section-head">
+        <h2>Lessons, in order</h2>
+        <span class="mono muted">{path.items?.length ?? 0} lessons</span>
+      </div>
+
+      {(path.items ?? []).length === 0 ? (
+        <EmptyState title="No lessons in this path yet" />
+      ) : (
+        <ol style="list-style: none; padding: 0; margin: 0; display: grid; gap: 12px;">
+          {(path.items ?? []).map((item) => (
+            <li>
+              <a class="card card-link" data-tone="sky" href={`/learn/lesson/${item.lesson.slug}`} style="display: flex; gap: 16px; align-items: flex-start;">
+                <span class="mono" style="color: var(--tone); font-size: 13px; padding-top: 3px;">
+                  {String(item.position).padStart(2, "0")}
+                </span>
+                <span style="flex: 1;">
+                  <h3 style="font-size: 20px;">{item.lesson.title}</h3>
+                  <p class="muted" style="font-size: 14px; margin: 6px 0 0;">
+                    {item.lesson.estimatedMinutes} min · {item.lesson.level}
+                    {item.optional ? " · optional" : ""}
+                  </p>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+
+    <aside class="side-stack">
+      <div class="card" data-tone="sky">
+        <p class="kicker">Path notes</p>
+        <p style="font-size: 14px;" class="muted">
+          Lessons are reviewed against cited sources. The living layer links each concept to recent news, so the
+          examples stay current even when the fundamentals do not change.
+        </p>
+        <dl style="margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px;">
+          <dt class="muted">Level</dt><dd style="margin: 0;">{path.level}</dd>
+          <dt class="muted">Time</dt><dd style="margin: 0;">{path.estimatedHours} hours</dd>
+          <dt class="muted">Status</dt><dd style="margin: 0;">{path.status}</dd>
+          <dt class="muted">Reviewed</dt><dd style="margin: 0;">{path.lastReviewedAt ?? "—"}</dd>
+        </dl>
+      </div>
+      <div class="card flat" data-tone="slate">
+        <p class="kicker neutral">How to use this</p>
+        <p style="font-size: 14px;" class="muted">
+          Read one lesson, then answer its drill out loud before moving on. If you cannot explain the trade-off in two
+          sentences, re-read the failure modes.
+        </p>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

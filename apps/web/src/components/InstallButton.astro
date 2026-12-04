@@ -1,0 +1,33 @@
+---
+/**
+ * Subscribe / install affordance.
+ *
+ * The button starts hidden. BaseLayout reveals it when Chrome fires
+ * `beforeinstallprompt`, or uses the "Add to Home Screen" fallback on iOS.
+ * All behaviour lives in BaseLayout so this stays a pure markup component.
+ */
+---
+
+<button
+  id="install-button"
+  class="install-button"
+  type="button"
+  hidden
+  data-install-button
+  aria-label="Subscribe — install Engineer Daily on this device"
+>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+    <path d="M12 3.5v11m0 0 4-4m-4 4-4-4" />
+    <path d="M5 16.6v1.9A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-1.9" />
+  </svg>
+  <span class="install-label">Install app</span>
+</button>
+
+<div class="install-help" id="install-help" hidden role="dialog" aria-label="How to install Engineer Daily" aria-modal="false">
+  <div class="install-help-head">
+    <strong>Add Engineer Daily to your home screen</strong>
+    <button class="install-help-close" type="button" aria-label="Close install help">×</button>
+  </div>
+  <p class="install-help-text" id="install-help-text"></p>
+  <p class="install-help-note">Opens the daily edition like an app — no browser tabs, no address bar.</p>
+</div>

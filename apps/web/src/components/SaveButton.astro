@@ -1,0 +1,46 @@
+---
+/**
+ * Save toggle for any story. Behaviour lives in BaseLayout's delegated
+ * handler, so this works in Astro pages and React islands alike.
+ */
+interface Props {
+  id: string;
+  title: string;
+  url: string;
+  source?: string;
+  summary?: string;
+  companySlug?: string | null;
+  domains?: string[];
+  compact?: boolean;
+}
+
+const {
+  id,
+  title,
+  url,
+  source = "",
+  summary = "",
+  companySlug = "",
+  domains = [],
+  compact = false,
+} = Astro.props;
+---
+
+<button
+  class:list={["save-button", { compact }]}
+  type="button"
+  data-save-id={id}
+  data-save-title={title}
+  data-save-url={url}
+  data-save-source={source}
+  data-save-summary={summary.slice(0, 400)}
+  data-save-company={companySlug ?? ""}
+  data-save-domains={domains.join(",")}
+  aria-pressed="false"
+  aria-label={`Save ${title}`}
+>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path d="M6 3.75h12a1.25 1.25 0 0 1 1.25 1.25v16L12 16.6 4.75 21V5A1.25 1.25 0 0 1 6 3.75Z" />
+  </svg>
+  <span class="save-label">Save</span>
+</button>

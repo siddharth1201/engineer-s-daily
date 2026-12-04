@@ -1,0 +1,18 @@
+id: system-design-foundations
+slug: system-design-foundations
+title: System Design Foundations
+audience: Mid-level engineers preparing for system design interviews
+description: >-
+  A stable spine for reasoning about scale, caching, partitioning, and failure.
+  Start here before case studies.
+level: intermediate
+estimatedHours: 8
+status: reviewed
+lastReviewedAt: 2026-12-02
+items:
+  - lessonId: scaling-from-zero-to-millions
+    position: 1
+  - lessonId: caching-and-consistency
+    position: 2
+  - lessonId: sharding-and-partitioning
+    position: 3

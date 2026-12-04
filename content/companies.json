@@ -1,0 +1,1832 @@
+[
+  {
+    "id": "stripe",
+    "name": "Stripe",
+    "logo": "https://logo.clearbit.com/stripe.com",
+    "tagline": "Financial infrastructure for the internet",
+    "interestingFact": "Stripe processes hundreds of billions of dollars per year and their API docs are legendary — they spent months on documentation before writing a single line of product code.",
+    "founded": 2010,
+    "founders": [
+      "Patrick Collison",
+      "John Collison"
+    ],
+    "businessModel": "Takes a percentage of each payment processed through its APIs",
+    "techStack": [
+      "Ruby",
+      "Go",
+      "Scala",
+      "JavaScript",
+      "PostgreSQL",
+      "Redis",
+      "Hadoop"
+    ],
+    "relatedConcepts": [
+      "idempotency",
+      "distributed-transactions",
+      "rate-limiting",
+      "webhooks"
+    ],
+    "relatedCompanies": [
+      "plaid",
+      "braintree",
+      "adyen"
+    ],
+    "engineeringBlogUrl": "https://stripe.com/blog/engineering",
+    "openSourceProjects": [
+      "sorbet",
+      "pay-server"
+    ]
+  },
+  {
+    "id": "databricks",
+    "name": "Databricks",
+    "logo": "https://logo.clearbit.com/databricks.com",
+    "tagline": "The data and AI company",
+    "interestingFact": "Databricks was founded by the creators of Apache Spark, Delta Lake, and MLflow — three of the most important open-source data tools of the last decade.",
+    "founded": 2013,
+    "founders": [
+      "Ali Ghodsi",
+      "Matei Zaharia",
+      "Andy Konwinski",
+      "Patrick Wendell",
+      "Reynold Xin",
+      "Ion Stoica",
+      "Scott Shenker"
+    ],
+    "businessModel": "Cloud platform subscription — unified analytics on top of cloud data lakes",
+    "techStack": [
+      "Scala",
+      "Python",
+      "Java",
+      "Apache Spark",
+      "Delta Lake",
+      "MLflow"
+    ],
+    "relatedConcepts": [
+      "data-lakehouse",
+      "apache-spark",
+      "delta-lake",
+      "data-warehouse"
+    ],
+    "relatedCompanies": [
+      "snowflake",
+      "confluent",
+      "dbt-labs"
+    ],
+    "engineeringBlogUrl": "https://www.databricks.com/blog/category/engineering",
+    "openSourceProjects": [
+      "apache-spark",
+      "delta-lake",
+      "mlflow",
+      "dolly"
+    ]
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "logo": "https://logo.clearbit.com/cloudflare.com",
+    "tagline": "The connectivity cloud",
+    "interestingFact": "Cloudflare's network sits in front of ~20% of all internet traffic and can absorb DDoS attacks over 2 Tbps — larger than most countries' total internet bandwidth.",
+    "founded": 2009,
+    "founders": [
+      "Matthew Prince",
+      "Lee Holloway",
+      "Michelle Zatlyn"
+    ],
+    "businessModel": "Freemium network services — CDN, DDoS protection, Zero Trust, Workers platform",
+    "techStack": [
+      "Nginx (modified)",
+      "Lua",
+      "Go",
+      "Rust",
+      "C",
+      "PostgreSQL",
+      "ClickHouse"
+    ],
+    "relatedConcepts": [
+      "cdn",
+      "anycast-routing",
+      "edge-computing",
+      "zero-trust",
+      "dns"
+    ],
+    "relatedCompanies": [
+      "fastly",
+      "akamai",
+      "aws"
+    ],
+    "engineeringBlogUrl": "https://blog.cloudflare.com",
+    "openSourceProjects": [
+      "pingora",
+      "workers-rs",
+      "quiche",
+      "boringssl"
+    ]
+  },
+  {
+    "id": "netflix",
+    "name": "Netflix",
+    "logo": "https://logo.clearbit.com/netflix.com",
+    "tagline": "Streaming entertainment at global scale",
+    "interestingFact": "Netflix pioneered the chaos engineering discipline — they intentionally killed random production services to build resilience. Their tool Chaos Monkey became the gold standard for reliability testing.",
+    "founded": 1997,
+    "founders": [
+      "Reed Hastings",
+      "Marc Randolph"
+    ],
+    "businessModel": "Subscription streaming — content creation and licensing",
+    "techStack": [
+      "Java",
+      "Python",
+      "Node.js",
+      "Spinnaker",
+      "Zuul",
+      "Hystrix",
+      "Cassandra",
+      "EVCache",
+      "AWS"
+    ],
+    "relatedConcepts": [
+      "chaos-engineering",
+      "circuit-breaker",
+      "microservices",
+      "caching",
+      "cdn"
+    ],
+    "relatedCompanies": [
+      "disney-plus",
+      "hbo-max",
+      "amazon-prime"
+    ],
+    "engineeringBlogUrl": "https://netflixtechblog.com",
+    "openSourceProjects": [
+      "spinnaker",
+      "hystrix",
+      "zuul",
+      "ribbon",
+      "eureka",
+      "chaos-monkey"
+    ]
+  },
+  {
+    "id": "confluent",
+    "name": "Confluent",
+    "logo": "https://logo.clearbit.com/confluent.io",
+    "tagline": "The data streaming company",
+    "interestingFact": "Confluent was founded by the creators of Apache Kafka while at LinkedIn. Kafka was originally built to handle LinkedIn's 1 trillion events per day — more than the NYSE's trading volume.",
+    "founded": 2014,
+    "founders": [
+      "Jay Kreps",
+      "Neha Narkhede",
+      "Jun Rao"
+    ],
+    "businessModel": "Managed Kafka-as-a-service plus enterprise Kafka licensing",
+    "techStack": [
+      "Scala",
+      "Java",
+      "Apache Kafka",
+      "Apache Flink",
+      "Zookeeper",
+      "KRaft"
+    ],
+    "relatedConcepts": [
+      "apache-kafka",
+      "event-streaming",
+      "stream-processing",
+      "distributed-log",
+      "consumer-groups"
+    ],
+    "relatedCompanies": [
+      "databricks",
+      "snowflake",
+      "redpanda"
+    ],
+    "engineeringBlogUrl": "https://www.confluent.io/blog/engineering",
+    "openSourceProjects": [
+      "apache-kafka",
+      "schema-registry",
+      "kafka-connect",
+      "ksqldb"
+    ]
+  },
+  {
+    "id": "discord",
+    "name": "Discord",
+    "logo": "https://logo.clearbit.com/discord.com",
+    "tagline": "Where communities live",
+    "interestingFact": "Discord migrated from Go to Rust for their Read States service and saw CPU usage drop by 5x and latency become dramatically more consistent — one of the most cited real-world Rust success stories.",
+    "founded": 2015,
+    "founders": [
+      "Jason Citron",
+      "Stanislav Vishnevskiy"
+    ],
+    "businessModel": "Freemium — Nitro subscriptions, server boosts",
+    "techStack": [
+      "Elixir",
+      "Rust",
+      "Python",
+      "React",
+      "Cassandra",
+      "ScyllaDB",
+      "Redis"
+    ],
+    "relatedConcepts": [
+      "websockets",
+      "presence-systems",
+      "elixir-otp",
+      "rust",
+      "real-time-messaging"
+    ],
+    "relatedCompanies": [
+      "slack",
+      "teams",
+      "guilded"
+    ],
+    "engineeringBlogUrl": "https://discord.com/blog",
+    "openSourceProjects": []
+  },
+  {
+    "id": "uber",
+    "name": "Uber",
+    "logo": "https://logo.clearbit.com/uber.com",
+    "tagline": "Moving the world, for the better",
+    "interestingFact": "Uber's Marketplace team runs a dynamic pricing algorithm (surge pricing) that needs to solve a global supply-demand balancing problem in under 200ms, across millions of simultaneous events.",
+    "founded": 2009,
+    "founders": [
+      "Travis Kalanick",
+      "Garrett Camp"
+    ],
+    "businessModel": "Marketplace commission on rides and deliveries",
+    "techStack": [
+      "Go",
+      "Python",
+      "Java",
+      "Node.js",
+      "Kafka",
+      "Cassandra",
+      "Redis",
+      "MySQL",
+      "Presto"
+    ],
+    "relatedConcepts": [
+      "geospatial-indexing",
+      "surge-pricing",
+      "microservices",
+      "saga-pattern",
+      "event-driven"
+    ],
+    "relatedCompanies": [
+      "lyft",
+      "doordash",
+      "grab"
+    ],
+    "engineeringBlogUrl": "https://www.uber.com/en-US/blog/engineering/",
+    "openSourceProjects": [
+      "cadence",
+      "h3",
+      "peloton",
+      "jaeger"
+    ]
+  },
+  {
+    "id": "cockroachdb",
+    "name": "CockroachDB",
+    "logo": "https://logo.clearbit.com/cockroachlabs.com",
+    "tagline": "The cloud-native distributed SQL database",
+    "interestingFact": "CockroachDB is named after cockroaches because it's designed to survive anything. It uses the Raft consensus protocol across geographic regions to provide strong consistency with global distribution.",
+    "founded": 2015,
+    "founders": [
+      "Spencer Kimball",
+      "Peter Mattis",
+      "Ben Darnell"
+    ],
+    "businessModel": "Cloud-hosted distributed SQL-as-a-service plus enterprise licenses",
+    "techStack": [
+      "Go",
+      "Raft",
+      "RocksDB",
+      "PostgreSQL (wire protocol)"
+    ],
+    "relatedConcepts": [
+      "distributed-sql",
+      "raft-consensus",
+      "mvcc",
+      "serializable-isolation",
+      "geo-partitioning"
+    ],
+    "relatedCompanies": [
+      "yugabyte",
+      "planetscale",
+      "tidb"
+    ],
+    "engineeringBlogUrl": "https://www.cockroachlabs.com/blog/",
+    "openSourceProjects": [
+      "cockroach"
+    ]
+  },
+  {
+    "id": "hashicorp",
+    "name": "HashiCorp",
+    "logo": "https://logo.clearbit.com/hashicorp.com",
+    "tagline": "Infrastructure automation for multi-cloud",
+    "interestingFact": "HashiCorp's suite of tools (Terraform, Vault, Consul, Nomad) became the de facto standard for infrastructure-as-code. Terraform alone has over 3,000 providers covering almost every cloud service.",
+    "founded": 2012,
+    "founders": [
+      "Mitchell Hashimoto",
+      "Armon Dadgar"
+    ],
+    "businessModel": "Open-core — enterprise features and managed cloud offerings on top of OSS tools",
+    "techStack": [
+      "Go",
+      "HCL (HashiCorp Configuration Language)",
+      "Consul",
+      "Vault",
+      "Terraform"
+    ],
+    "relatedConcepts": [
+      "infrastructure-as-code",
+      "service-mesh",
+      "secrets-management",
+      "zero-trust"
+    ],
+    "relatedCompanies": [
+      "pulumi",
+      "ansible",
+      "chef"
+    ],
+    "engineeringBlogUrl": "https://www.hashicorp.com/blog",
+    "openSourceProjects": [
+      "terraform",
+      "vault",
+      "consul",
+      "nomad",
+      "vagrant",
+      "packer"
+    ]
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel",
+    "logo": "https://logo.clearbit.com/vercel.com",
+    "tagline": "The frontend cloud",
+    "interestingFact": "Vercel created Next.js and pioneered the Jamstack deployment model. Their edge network runs React Server Components and streaming SSR closer to users than any traditional CDN.",
+    "founded": 2015,
+    "founders": [
+      "Guillermo Rauch"
+    ],
+    "businessModel": "Freemium frontend deployment platform — pay for team features and usage",
+    "techStack": [
+      "Next.js",
+      "Node.js",
+      "Go",
+      "Rust",
+      "Turborepo",
+      "Edge Runtime"
+    ],
+    "relatedConcepts": [
+      "edge-computing",
+      "server-side-rendering",
+      "cdn",
+      "incremental-static-regeneration"
+    ],
+    "relatedCompanies": [
+      "netlify",
+      "cloudflare-pages",
+      "fly-io"
+    ],
+    "engineeringBlogUrl": "https://vercel.com/blog",
+    "openSourceProjects": [
+      "next.js",
+      "turborepo",
+      "swr",
+      "ai-sdk"
+    ]
+  },
+  {
+    "id": "linear",
+    "name": "Linear",
+    "logo": "https://logo.clearbit.com/linear.app",
+    "tagline": "The issue tracker built for modern software teams",
+    "interestingFact": "Linear is obsessed with performance — their app opens in under 100ms because they sync the entire issue database locally and run all queries client-side using SQLite in the browser via OPFS.",
+    "founded": 2019,
+    "founders": [
+      "Karri Saarinen",
+      "Jori Lallo",
+      "Tuomas Artman"
+    ],
+    "businessModel": "SaaS subscription for engineering teams",
+    "techStack": [
+      "TypeScript",
+      "React",
+      "SQLite (OPFS)",
+      "GraphQL",
+      "Postgres"
+    ],
+    "relatedConcepts": [
+      "local-first-software",
+      "crdt",
+      "optimistic-ui",
+      "sync-engines"
+    ],
+    "relatedCompanies": [
+      "jira",
+      "github",
+      "notion"
+    ],
+    "engineeringBlogUrl": "https://linear.app/blog",
+    "openSourceProjects": []
+  },
+  {
+    "id": "figma",
+    "name": "Figma",
+    "logo": "https://logo.clearbit.com/figma.com",
+    "tagline": "Where teams design together",
+    "interestingFact": "Figma's real-time collaboration engine is built on CRDTs (Conflict-free Replicated Data Types) compiled to WebAssembly — they moved the rendering and sync logic from JavaScript to WASM for a 3x performance improvement.",
+    "founded": 2012,
+    "founders": [
+      "Dylan Field",
+      "Evan Wallace"
+    ],
+    "businessModel": "SaaS — free tier, pro per-seat subscription",
+    "techStack": [
+      "C++",
+      "WebAssembly",
+      "TypeScript",
+      "React",
+      "WebGL",
+      "CRDTs"
+    ],
+    "relatedConcepts": [
+      "crdt",
+      "webassembly",
+      "operational-transforms",
+      "real-time-collaboration"
+    ],
+    "relatedCompanies": [
+      "sketch",
+      "adobe-xd",
+      "framer"
+    ],
+    "engineeringBlogUrl": "https://www.figma.com/blog/engineering/",
+    "openSourceProjects": []
+  },
+  {
+    "id": "temporal",
+    "name": "Temporal",
+    "logo": "https://logo.clearbit.com/temporal.io",
+    "tagline": "Build invincible apps",
+    "interestingFact": "Temporal's workflow engine makes it possible to write long-running, fault-tolerant business logic as regular code. A workflow can sleep for 30 days, survive server crashes, and resume exactly where it left off.",
+    "founded": 2019,
+    "founders": [
+      "Maxim Fateev",
+      "Samar Abbas"
+    ],
+    "businessModel": "Open-core — managed Temporal Cloud plus enterprise on-prem",
+    "techStack": [
+      "Go",
+      "Java",
+      "TypeScript",
+      "Cassandra",
+      "PostgreSQL",
+      "Elasticsearch"
+    ],
+    "relatedConcepts": [
+      "saga-pattern",
+      "durable-execution",
+      "event-sourcing",
+      "workflow-orchestration"
+    ],
+    "relatedCompanies": [
+      "airflow",
+      "conductor",
+      "aws-step-functions"
+    ],
+    "engineeringBlogUrl": "https://temporal.io/blog",
+    "openSourceProjects": [
+      "temporal",
+      "sdk-go",
+      "sdk-java",
+      "sdk-typescript"
+    ]
+  },
+  {
+    "id": "planetscale",
+    "name": "PlanetScale",
+    "logo": "https://logo.clearbit.com/planetscale.com",
+    "tagline": "The database for developers",
+    "interestingFact": "PlanetScale's non-blocking schema changes are built on Vitess — the same MySQL sharding system that powers YouTube. Schema migrations at PlanetScale never lock tables, even on billion-row databases.",
+    "founded": 2018,
+    "founders": [
+      "Jiten Vaidya",
+      "Nick Van Wiggeren"
+    ],
+    "businessModel": "Serverless MySQL-as-a-service with branching workflows",
+    "techStack": [
+      "Go",
+      "Vitess",
+      "MySQL",
+      "Kubernetes"
+    ],
+    "relatedConcepts": [
+      "vitess",
+      "database-branching",
+      "online-schema-changes",
+      "sharding"
+    ],
+    "relatedCompanies": [
+      "tidb",
+      "cockroachdb",
+      "neon"
+    ],
+    "engineeringBlogUrl": "https://planetscale.com/blog",
+    "openSourceProjects": [
+      "vitess",
+      "gh-ost"
+    ]
+  },
+  {
+    "id": "fly-io",
+    "name": "Fly.io",
+    "logo": "https://logo.clearbit.com/fly.io",
+    "tagline": "Run your apps close to your users",
+    "interestingFact": "Fly.io runs applications inside Firecracker microVMs (the same technology AWS Lambda uses) on bare metal servers worldwide. Apps can boot in ~150ms and live-migrate between regions with zero downtime.",
+    "founded": 2017,
+    "founders": [
+      "Kurt Mackey",
+      "Jerome Gravel-Niquet",
+      "Matt Horan"
+    ],
+    "businessModel": "Pay-per-use compute + bandwidth for containerized apps at the edge",
+    "techStack": [
+      "Go",
+      "Rust",
+      "Firecracker",
+      "WireGuard",
+      "Elixir",
+      "Fly Postgres"
+    ],
+    "relatedConcepts": [
+      "microvm",
+      "edge-computing",
+      "anycast-routing",
+      "wireguard"
+    ],
+    "relatedCompanies": [
+      "railway",
+      "render",
+      "heroku"
+    ],
+    "engineeringBlogUrl": "https://fly.io/blog/",
+    "openSourceProjects": [
+      "flyctl",
+      "corrosion"
+    ]
+  },
+  {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "logo": "https://logo.clearbit.com/anthropic.com",
+    "tagline": "AI safety company",
+    "interestingFact": "Anthropic pioneered Constitutional AI — a technique where an AI model critiques and revises its own outputs based on a set of principles, rather than relying entirely on human feedback. This dramatically reduced the amount of human labeling needed.",
+    "founded": 2021,
+    "founders": [
+      "Dario Amodei",
+      "Daniela Amodei",
+      "Tom Brown",
+      "Chris Olah",
+      "Sam McCandlish",
+      "Jack Clark",
+      "Jared Kaplan"
+    ],
+    "businessModel": "API access to Claude models plus enterprise contracts",
+    "techStack": [
+      "Python",
+      "JAX",
+      "AWS Trainium",
+      "CUDA"
+    ],
+    "relatedConcepts": [
+      "constitutional-ai",
+      "rlhf",
+      "transformer-architecture",
+      "safety-alignment"
+    ],
+    "relatedCompanies": [
+      "openai",
+      "google-deepmind",
+      "mistral"
+    ],
+    "engineeringBlogUrl": "https://www.anthropic.com/blog",
+    "openSourceProjects": []
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "logo": "https://logo.clearbit.com/github.com",
+    "tagline": "Where the world builds software",
+    "interestingFact": "GitHub Actions runs over 2 million CI/CD workflows per day. Their merge queue feature processes commits using a technique similar to optimistic locking — it speculatively merges PRs and rolls back on failure.",
+    "founded": 2008,
+    "founders": [
+      "Tom Preston-Werner",
+      "Chris Wanstrath",
+      "PJ Hyett",
+      "Scott Chacon"
+    ],
+    "businessModel": "Freemium SaaS — Teams and Enterprise plans, Actions minutes",
+    "techStack": [
+      "Ruby on Rails",
+      "Go",
+      "Elasticsearch",
+      "MySQL",
+      "Redis",
+      "Kafka"
+    ],
+    "relatedConcepts": [
+      "git",
+      "ci-cd",
+      "code-review",
+      "merge-queues",
+      "monorepo"
+    ],
+    "relatedCompanies": [
+      "gitlab",
+      "bitbucket",
+      "gitea"
+    ],
+    "engineeringBlogUrl": "https://github.blog",
+    "openSourceProjects": [
+      "git",
+      "linguist",
+      "semantic",
+      "github-actions-runner"
+    ]
+  },
+  {
+    "id": "vercel-ai",
+    "name": "Hugging Face",
+    "logo": "https://logo.clearbit.com/huggingface.co",
+    "tagline": "The AI community building the future",
+    "interestingFact": "Hugging Face's `transformers` library has been downloaded over 100 million times. The Hub hosts over 1 million public models — it's effectively the NPM registry of the AI world.",
+    "founded": 2016,
+    "founders": [
+      "Clément Delangue",
+      "Julien Chaumond",
+      "Thomas Wolf"
+    ],
+    "businessModel": "Open-core — Hub hosting plus Inference Endpoints and Enterprise Hub",
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "Rust (tokenizers)",
+      "Kubernetes"
+    ],
+    "relatedConcepts": [
+      "transformer-architecture",
+      "fine-tuning",
+      "embeddings",
+      "gguf",
+      "quantization"
+    ],
+    "relatedCompanies": [
+      "anthropic",
+      "openai",
+      "together-ai"
+    ],
+    "engineeringBlogUrl": "https://huggingface.co/blog",
+    "openSourceProjects": [
+      "transformers",
+      "diffusers",
+      "datasets",
+      "accelerate",
+      "trl",
+      "peft"
+    ]
+  },
+  {
+    "id": "shopify",
+    "name": "Shopify",
+    "logo": "https://logo.clearbit.com/shopify.com",
+    "tagline": "Commerce platform for everyone",
+    "interestingFact": "Shopify handles the entire Black Friday / Cyber Monday surge — often 100x normal traffic — without pre-provisioning. They built a flash sale system using leaky bucket rate limiting that throttles buyers instead of crashing.",
+    "founded": 2006,
+    "founders": [
+      "Tobias Lütke",
+      "Daniel Weinand",
+      "Scott Lake"
+    ],
+    "businessModel": "SaaS subscription plus payment processing and merchant services",
+    "techStack": [
+      "Ruby on Rails",
+      "Go",
+      "React",
+      "GraphQL",
+      "MySQL",
+      "Redis",
+      "Kafka",
+      "Kubernetes"
+    ],
+    "relatedConcepts": [
+      "rate-limiting",
+      "flash-sales",
+      "storefront-api",
+      "webhooks",
+      "graphql"
+    ],
+    "relatedCompanies": [
+      "bigcommerce",
+      "woocommerce",
+      "magento"
+    ],
+    "engineeringBlogUrl": "https://shopify.engineering",
+    "openSourceProjects": [
+      "liquid",
+      "hydrogen",
+      "storefront-api-examples"
+    ]
+  },
+  {
+    "id": "tailscale",
+    "name": "Tailscale",
+    "logo": "https://logo.clearbit.com/tailscale.com",
+    "tagline": "A mesh VPN that just works",
+    "interestingFact": "Tailscale built their entire product on top of the open-source WireGuard protocol but added a control plane using the Noise protocol. Every device gets a unique IP in a 100.x.x.x range regardless of where it is in the world.",
+    "founded": 2019,
+    "founders": [
+      "Avery Pennarun",
+      "David Crawshaw",
+      "Brad Fitzpatrick",
+      "Josh Bleecher Snyder"
+    ],
+    "businessModel": "Freemium — personal use free, team and enterprise plans",
+    "techStack": [
+      "Go",
+      "WireGuard",
+      "Noise Protocol",
+      "DERP relay"
+    ],
+    "relatedConcepts": [
+      "wireguard",
+      "zero-trust",
+      "mesh-networking",
+      "public-key-cryptography",
+      "vpn"
+    ],
+    "relatedCompanies": [
+      "cloudflare-access",
+      "zerotier",
+      "netbird"
+    ],
+    "engineeringBlogUrl": "https://tailscale.com/blog/",
+    "openSourceProjects": [
+      "tailscale",
+      "wireguard-go",
+      "gVisor"
+    ]
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "logo": "https://logo.clearbit.com/openai.com",
+    "tagline": "Frontier AI research and products",
+    "interestingFact": "OpenAI started as a non-profit in 2015 and later created a capped-profit arm to fund large-scale training. Its ChatGPT launch in November 2022 became the fastest-growing consumer application at the time.",
+    "founded": 2015,
+    "founders": [
+      "Sam Altman",
+      "Elon Musk",
+      "Greg Brockman",
+      "Ilya Sutskever",
+      "Wojciech Zaremba",
+      "John Schulman",
+      "Andrej Karpathy"
+    ],
+    "hq": {
+      "city": "San Francisco",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "foundation-models",
+      "consumer-ai",
+      "developer-tools"
+    ],
+    "businessModel": "API usage, ChatGPT subscriptions, and enterprise agreements",
+    "techStack": [
+      "Python",
+      "CUDA",
+      "Kubernetes",
+      "Azure"
+    ],
+    "relatedConcepts": [
+      "vector-database"
+    ],
+    "relatedCompanies": [
+      "anthropic",
+      "google-deepmind",
+      "microsoft-ai"
+    ],
+    "engineeringBlogUrl": "https://openai.com/news/",
+    "openSourceProjects": [
+      "whisper",
+      "gym",
+      "triton"
+    ],
+    "impactSummary": "Set the pace for general-purpose language models and made conversational AI a mainstream product category.",
+    "sources": [
+      {
+        "title": "OpenAI news",
+        "url": "https://openai.com/news/",
+        "publisher": "OpenAI",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "google-deepmind",
+    "name": "Google DeepMind",
+    "logo": "https://logo.clearbit.com/deepmind.google",
+    "tagline": "AI research behind Gemini and AlphaFold",
+    "interestingFact": "DeepMind's AlphaFold predicted structures for nearly all known proteins, a result that reshaped structural biology and earned a Nobel Prize in Chemistry.",
+    "founded": 2010,
+    "founders": [
+      "Demis Hassabis",
+      "Shane Legg",
+      "Mustafa Suleyman"
+    ],
+    "hq": {
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "foundation-models",
+      "scientific-ai",
+      "research"
+    ],
+    "businessModel": "Funded by Google; models power Google products and cloud APIs",
+    "techStack": [
+      "JAX",
+      "TensorFlow",
+      "TPU",
+      "Python"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "openai",
+      "meta-ai",
+      "microsoft-ai"
+    ],
+    "engineeringBlogUrl": "https://deepmind.google/blog/",
+    "openSourceProjects": [
+      "AlphaFold",
+      "JAX",
+      "Gemma"
+    ],
+    "impactSummary": "Combines frontier model research with breakthrough scientific applications such as protein structure prediction.",
+    "sources": [
+      {
+        "title": "Google DeepMind blog",
+        "url": "https://deepmind.google/blog/",
+        "publisher": "Google DeepMind",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "meta-ai",
+    "name": "Meta AI",
+    "logo": "https://logo.clearbit.com/meta.com",
+    "tagline": "Open-weight models and AI across social products",
+    "interestingFact": "Meta's Llama releases popularised open-weight foundation models, letting researchers and startups run capable language models on their own infrastructure.",
+    "founded": 2013,
+    "founders": [
+      "Mark Zuckerberg"
+    ],
+    "hq": {
+      "city": "Menlo Park",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "foundation-models",
+      "open-source",
+      "consumer-ai"
+    ],
+    "businessModel": "Ad-supported products; open-weight models drive ecosystem adoption",
+    "techStack": [
+      "PyTorch",
+      "Python",
+      "CUDA"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "openai",
+      "google-deepmind",
+      "huggingface"
+    ],
+    "engineeringBlogUrl": "https://ai.meta.com/blog/",
+    "openSourceProjects": [
+      "PyTorch",
+      "Llama",
+      "FAISS"
+    ],
+    "impactSummary": "Made open-weight language models a serious alternative to closed APIs and created PyTorch, the dominant research framework.",
+    "sources": [
+      {
+        "title": "Meta AI blog",
+        "url": "https://ai.meta.com/blog/",
+        "publisher": "Meta",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "microsoft-ai",
+    "name": "Microsoft AI",
+    "logo": "https://logo.clearbit.com/microsoft.com",
+    "tagline": "AI infrastructure and Copilot products",
+    "interestingFact": "Microsoft was an early large-scale investor in OpenAI and built Azure AI infrastructure that serves both OpenAI models and its own Copilot products.",
+    "founded": 1975,
+    "founders": [
+      "Bill Gates",
+      "Paul Allen"
+    ],
+    "hq": {
+      "city": "Redmond",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "cloud",
+      "enterprise-ai",
+      "developer-tools"
+    ],
+    "businessModel": "Cloud consumption, software licences, and AI subscriptions",
+    "techStack": [
+      "Azure",
+      "C#",
+      "TypeScript",
+      "Python"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "openai",
+      "nvidia",
+      "google-deepmind"
+    ],
+    "engineeringBlogUrl": "https://blogs.microsoft.com/ai/",
+    "openSourceProjects": [
+      "ONNX",
+      "DeepSpeed",
+      "Semantic Kernel"
+    ],
+    "impactSummary": "Brought AI into mainstream enterprise software through Azure and Copilot, and funds open infrastructure such as ONNX and DeepSpeed.",
+    "sources": [
+      {
+        "title": "Microsoft AI blog",
+        "url": "https://blogs.microsoft.com/ai/",
+        "publisher": "Microsoft",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "nvidia",
+    "name": "NVIDIA",
+    "logo": "https://logo.clearbit.com/nvidia.com",
+    "tagline": "Accelerated computing for the AI era",
+    "interestingFact": "NVIDIA's CUDA platform, launched in 2006, created a moat that made GPUs the default substrate for deep learning more than a decade later.",
+    "founded": 1993,
+    "founders": [
+      "Jensen Huang",
+      "Chris Malachowsky",
+      "Curtis Priem"
+    ],
+    "hq": {
+      "city": "Santa Clara",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "hardware",
+      "infrastructure",
+      "developer-tools"
+    ],
+    "businessModel": "GPU, networking, and software sales",
+    "techStack": [
+      "CUDA",
+      "C++",
+      "Python",
+      "NVLink"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "microsoft-ai",
+      "openai",
+      "google-deepmind"
+    ],
+    "engineeringBlogUrl": "https://blogs.nvidia.com/",
+    "openSourceProjects": [
+      "TensorRT",
+      "RAPIDS",
+      "NeMo"
+    ],
+    "impactSummary": "Supplies the compute and software stack behind most frontier model training and inference.",
+    "sources": [
+      {
+        "title": "NVIDIA blog",
+        "url": "https://blogs.nvidia.com/",
+        "publisher": "NVIDIA",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "mistral-ai",
+    "name": "Mistral AI",
+    "logo": "https://logo.clearbit.com/mistral.ai",
+    "tagline": "European frontier models with open weights",
+    "interestingFact": "Mistral released competitive open-weight models within a year of founding, positioning itself as a European counterweight to US frontier labs.",
+    "founded": 2023,
+    "founders": [
+      "Arthur Mensch",
+      "Guillaume Lample",
+      "Timothée Lacroix"
+    ],
+    "hq": {
+      "city": "Paris",
+      "country": "France"
+    },
+    "regions": [
+      "europe",
+      "global"
+    ],
+    "sectors": [
+      "foundation-models",
+      "open-source",
+      "enterprise-ai"
+    ],
+    "businessModel": "API access, enterprise deployments, and open-weight releases",
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "CUDA"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "openai",
+      "meta-ai",
+      "cohere"
+    ],
+    "engineeringBlogUrl": "https://mistral.ai/news/",
+    "openSourceProjects": [
+      "Mistral",
+      "Mixtral",
+      "mistral-inference"
+    ],
+    "impactSummary": "Proved that smaller, well-trained open models can compete on many tasks and strengthened Europe's AI ecosystem.",
+    "sources": [
+      {
+        "title": "Mistral news",
+        "url": "https://mistral.ai/news/",
+        "publisher": "Mistral AI",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "cohere",
+    "name": "Cohere",
+    "logo": "https://logo.clearbit.com/cohere.com",
+    "tagline": "Enterprise language models and retrieval",
+    "interestingFact": "Cohere focused on enterprise deployments and retrieval-augmented generation before it became the default architecture for grounding LLMs in private data.",
+    "founded": 2019,
+    "founders": [
+      "Aidan Gomez",
+      "Ivan Zhang",
+      "Nick Frosst"
+    ],
+    "hq": {
+      "city": "Toronto",
+      "country": "Canada"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "enterprise-ai",
+      "foundation-models"
+    ],
+    "businessModel": "Enterprise API and private deployment contracts",
+    "techStack": [
+      "Python",
+      "Go",
+      "Kubernetes"
+    ],
+    "relatedConcepts": [
+      "vector-database"
+    ],
+    "relatedCompanies": [
+      "openai",
+      "mistral-ai",
+      "huggingface"
+    ],
+    "engineeringBlogUrl": "https://cohere.com/blog",
+    "openSourceProjects": [
+      "Cohere Toolkit"
+    ],
+    "impactSummary": "Popularised enterprise-focused LLM deployment and embedding-based retrieval.",
+    "sources": [
+      {
+        "title": "Cohere blog",
+        "url": "https://cohere.com/blog",
+        "publisher": "Cohere",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face",
+    "logo": "https://logo.clearbit.com/huggingface.co",
+    "tagline": "The open platform for machine learning",
+    "interestingFact": "Hugging Face began as a chatbot company and pivoted into the central hub for open models, datasets, and demos, hosting millions of repositories.",
+    "founded": 2016,
+    "founders": [
+      "Clément Delangue",
+      "Julien Chaumond",
+      "Thomas Wolf"
+    ],
+    "hq": {
+      "city": "New York",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "open-source",
+      "developer-tools",
+      "infrastructure"
+    ],
+    "businessModel": "Hosted infrastructure, enterprise plans, and inference APIs",
+    "techStack": [
+      "Python",
+      "TypeScript",
+      "Rust"
+    ],
+    "relatedConcepts": [
+      "vector-database"
+    ],
+    "relatedCompanies": [
+      "meta-ai",
+      "mistral-ai",
+      "cohere"
+    ],
+    "engineeringBlogUrl": "https://huggingface.co/blog",
+    "openSourceProjects": [
+      "transformers",
+      "datasets",
+      "diffusers",
+      "tokenizers"
+    ],
+    "impactSummary": "Became the default distribution layer for open models and the libraries most practitioners use daily.",
+    "sources": [
+      {
+        "title": "Hugging Face blog",
+        "url": "https://huggingface.co/blog",
+        "publisher": "Hugging Face",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "xai",
+    "name": "xAI",
+    "logo": "https://logo.clearbit.com/x.ai",
+    "tagline": "Frontier models built at speed",
+    "interestingFact": "xAI built a large GPU cluster in Memphis in months, an unusually fast infrastructure build-out for a new frontier lab.",
+    "founded": 2023,
+    "founders": [
+      "Elon Musk"
+    ],
+    "hq": {
+      "city": "Palo Alto",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "foundation-models",
+      "infrastructure"
+    ],
+    "businessModel": "API access and integration with X",
+    "techStack": [
+      "Rust",
+      "JAX",
+      "CUDA"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "openai",
+      "google-deepmind",
+      "nvidia"
+    ],
+    "engineeringBlogUrl": "https://x.ai/blog",
+    "openSourceProjects": [
+      "Grok"
+    ],
+    "impactSummary": "Showed how quickly a well-funded lab can assemble compute and ship competitive models.",
+    "sources": [
+      {
+        "title": "xAI blog",
+        "url": "https://x.ai/blog",
+        "publisher": "xAI",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "perplexity",
+    "name": "Perplexity",
+    "logo": "https://logo.clearbit.com/perplexity.ai",
+    "tagline": "Answer engine with citations",
+    "interestingFact": "Perplexity made citations a first-class part of the AI search experience, turning source attribution into a product differentiator.",
+    "founded": 2022,
+    "founders": [
+      "Aravind Srinivas",
+      "Denis Yarats",
+      "Johnny Ho",
+      "Andy Konwinski"
+    ],
+    "hq": {
+      "city": "San Francisco",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "consumer-ai",
+      "search",
+      "enterprise-ai"
+    ],
+    "businessModel": "Subscriptions and enterprise search",
+    "techStack": [
+      "TypeScript",
+      "Python",
+      "Kubernetes"
+    ],
+    "relatedConcepts": [
+      "vector-database"
+    ],
+    "relatedCompanies": [
+      "openai",
+      "google-deepmind"
+    ],
+    "engineeringBlogUrl": "https://www.perplexity.ai/hub/blog",
+    "openSourceProjects": [
+      "pplx-api"
+    ],
+    "impactSummary": "Mainstreamed citation-first AI search and pressured incumbent search products to adopt answer engines.",
+    "sources": [
+      {
+        "title": "Perplexity blog",
+        "url": "https://www.perplexity.ai/hub/blog",
+        "publisher": "Perplexity",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "anysphere",
+    "name": "Anysphere (Cursor)",
+    "logo": "https://logo.clearbit.com/cursor.com",
+    "tagline": "The AI-first code editor",
+    "interestingFact": "Cursor rebuilt the editor experience around model context, making codebase-wide retrieval and multi-file edits feel native rather than bolted on.",
+    "founded": 2022,
+    "founders": [
+      "Michael Truell",
+      "Sualeh Asif",
+      "Arvid Lunnemark",
+      "Aman Sanger"
+    ],
+    "hq": {
+      "city": "San Francisco",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "developer-tools",
+      "coding-agents"
+    ],
+    "businessModel": "Subscription tiers for individuals and teams",
+    "techStack": [
+      "TypeScript",
+      "Rust",
+      "Electron"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "github",
+      "openai",
+      "anthropic"
+    ],
+    "engineeringBlogUrl": "https://cursor.com/blog",
+    "openSourceProjects": [],
+    "impactSummary": "Made AI-native editing the benchmark for developer tools and accelerated the shift from autocomplete to coding agents.",
+    "sources": [
+      {
+        "title": "Cursor blog",
+        "url": "https://cursor.com/blog",
+        "publisher": "Anysphere",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "logo": "https://logo.clearbit.com/deepseek.com",
+    "tagline": "Efficient frontier models from China",
+    "interestingFact": "DeepSeek's R1 release showed that strong reasoning could be trained at a fraction of the cost assumed by many Western labs, triggering a global repricing of AI compute expectations.",
+    "founded": 2023,
+    "founders": [
+      "Liang Wenfeng"
+    ],
+    "hq": {
+      "city": "Hangzhou",
+      "country": "China"
+    },
+    "regions": [
+      "asia",
+      "global"
+    ],
+    "sectors": [
+      "foundation-models",
+      "open-source",
+      "research"
+    ],
+    "businessModel": "API access and open-weight releases",
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "CUDA"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "openai",
+      "alibaba-qwen",
+      "meta-ai"
+    ],
+    "engineeringBlogUrl": "https://api-docs.deepseek.com/news",
+    "openSourceProjects": [
+      "DeepSeek-V3",
+      "DeepSeek-R1"
+    ],
+    "impactSummary": "Demonstrated low-cost, high-quality reasoning models and intensified global competition on training efficiency.",
+    "sources": [
+      {
+        "title": "DeepSeek news",
+        "url": "https://api-docs.deepseek.com/news",
+        "publisher": "DeepSeek",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "alibaba-qwen",
+    "name": "Alibaba Qwen",
+    "logo": "https://logo.clearbit.com/alibaba.com",
+    "tagline": "Open multilingual models at global scale",
+    "interestingFact": "The Qwen family became one of the most widely fine-tuned open model families, especially for multilingual and Chinese-language applications.",
+    "founded": 2023,
+    "founders": [
+      "Alibaba Cloud team"
+    ],
+    "hq": {
+      "city": "Hangzhou",
+      "country": "China"
+    },
+    "regions": [
+      "asia",
+      "global"
+    ],
+    "sectors": [
+      "foundation-models",
+      "open-source",
+      "cloud"
+    ],
+    "businessModel": "Cloud APIs and open-weight distribution",
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "CUDA"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "deepseek",
+      "meta-ai",
+      "huggingface"
+    ],
+    "engineeringBlogUrl": "https://qwenlm.github.io/blog/",
+    "openSourceProjects": [
+      "Qwen",
+      "Qwen-VL",
+      "Qwen-Coder"
+    ],
+    "impactSummary": "Expanded the open-weight ecosystem with strong multilingual, vision, and coding models.",
+    "sources": [
+      {
+        "title": "Qwen blog",
+        "url": "https://qwenlm.github.io/blog/",
+        "publisher": "Alibaba",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "stability-ai",
+    "name": "Stability AI",
+    "logo": "https://logo.clearbit.com/stability.ai",
+    "tagline": "Open generative media models",
+    "interestingFact": "Stable Diffusion put high-quality image generation into the open-source ecosystem, enabling a wave of local and fine-tuned creative tools.",
+    "founded": 2019,
+    "founders": [
+      "Emad Mostaque"
+    ],
+    "hq": {
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "generative-media",
+      "open-source"
+    ],
+    "businessModel": "API access, enterprise licensing, and memberships",
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "CUDA"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "runway",
+      "elevenlabs",
+      "huggingface"
+    ],
+    "engineeringBlogUrl": "https://stability.ai/blog",
+    "openSourceProjects": [
+      "Stable Diffusion",
+      "Stable Video Diffusion"
+    ],
+    "impactSummary": "Commoditised high-quality image generation and made generative media a mainstream open-source category.",
+    "sources": [
+      {
+        "title": "Stability AI blog",
+        "url": "https://stability.ai/blog",
+        "publisher": "Stability AI",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "runway",
+    "name": "Runway",
+    "logo": "https://logo.clearbit.com/runwayml.com",
+    "tagline": "Generative video for filmmakers",
+    "interestingFact": "Runway's research team contributed to early latent diffusion work and later focused on controllable video generation for professional creative workflows.",
+    "founded": 2018,
+    "founders": [
+      "Cristóbal Valenzuela",
+      "Anastasis Germanidis",
+      "Alejandro Matamala"
+    ],
+    "hq": {
+      "city": "New York",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "generative-media",
+      "creative-tools"
+    ],
+    "businessModel": "Subscription and enterprise creative tools",
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "WebGL"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "stability-ai",
+      "elevenlabs"
+    ],
+    "engineeringBlogUrl": "https://runwayml.com/blog",
+    "openSourceProjects": [],
+    "impactSummary": "Pushed AI video generation from demos into professional editing workflows.",
+    "sources": [
+      {
+        "title": "Runway blog",
+        "url": "https://runwayml.com/blog",
+        "publisher": "Runway",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "elevenlabs",
+    "name": "ElevenLabs",
+    "logo": "https://logo.clearbit.com/elevenlabs.io",
+    "tagline": "Realistic AI voice generation",
+    "interestingFact": "ElevenLabs made voice cloning and multilingual dubbing accessible through an API, while also investing in provenance and consent controls.",
+    "founded": 2022,
+    "founders": [
+      "Piotr Dąbkowski",
+      "Mati Staniszewski"
+    ],
+    "hq": {
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "generative-media",
+      "audio"
+    ],
+    "businessModel": "Usage-based API and subscription plans",
+    "techStack": [
+      "Python",
+      "PyTorch",
+      "TypeScript"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "runway",
+      "stability-ai"
+    ],
+    "engineeringBlogUrl": "https://elevenlabs.io/blog",
+    "openSourceProjects": [],
+    "impactSummary": "Brought production-grade synthetic voice to creators and enterprises, raising the bar for audio AI.",
+    "sources": [
+      {
+        "title": "ElevenLabs blog",
+        "url": "https://elevenlabs.io/blog",
+        "publisher": "ElevenLabs",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "together-ai",
+    "name": "Together AI",
+    "logo": "https://logo.clearbit.com/together.ai",
+    "tagline": "Open-model inference and training cloud",
+    "interestingFact": "Together AI helped make fast inference for open-weight models a commodity, letting teams serve Llama-family models without owning GPUs.",
+    "founded": 2022,
+    "founders": [
+      "Vipul Ved Prakash",
+      "Ce Zhang",
+      "Chris Ré",
+      "Percy Liang"
+    ],
+    "hq": {
+      "city": "San Francisco",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "infrastructure",
+      "open-source",
+      "inference"
+    ],
+    "businessModel": "GPU cloud and inference APIs",
+    "techStack": [
+      "Python",
+      "CUDA",
+      "Kubernetes"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "nvidia",
+      "groq",
+      "huggingface"
+    ],
+    "engineeringBlogUrl": "https://www.together.ai/blog",
+    "openSourceProjects": [
+      "OpenChat",
+      "RedPajama"
+    ],
+    "impactSummary": "Lowered the cost of serving open models and supported open dataset efforts.",
+    "sources": [
+      {
+        "title": "Together AI blog",
+        "url": "https://www.together.ai/blog",
+        "publisher": "Together AI",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "groq",
+    "name": "Groq",
+    "logo": "https://logo.clearbit.com/groq.com",
+    "tagline": "Deterministic, low-latency inference",
+    "interestingFact": "Groq designed its own LPU chips and compiler stack to deliver unusually low and predictable latency for language model inference.",
+    "founded": 2016,
+    "founders": [
+      "Jonathan Ross"
+    ],
+    "hq": {
+      "city": "Mountain View",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "hardware",
+      "inference",
+      "infrastructure"
+    ],
+    "businessModel": "Inference API and hardware deployments",
+    "techStack": [
+      "C++",
+      "Python",
+      "LLVM"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "nvidia",
+      "together-ai",
+      "cerebras"
+    ],
+    "engineeringBlogUrl": "https://groq.com/blog",
+    "openSourceProjects": [],
+    "impactSummary": "Showed that specialised inference hardware can compete with GPUs on latency-sensitive workloads.",
+    "sources": [
+      {
+        "title": "Groq blog",
+        "url": "https://groq.com/blog",
+        "publisher": "Groq",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "scale-ai",
+    "name": "Scale AI",
+    "logo": "https://logo.clearbit.com/scale.com",
+    "tagline": "Data infrastructure for AI",
+    "interestingFact": "Scale built a large human-in-the-loop data labelling and evaluation business, becoming a key supplier for frontier labs and government AI programs.",
+    "founded": 2016,
+    "founders": [
+      "Alexandr Wang",
+      "Lucy Guo"
+    ],
+    "hq": {
+      "city": "San Francisco",
+      "country": "United States"
+    },
+    "regions": [
+      "global"
+    ],
+    "sectors": [
+      "data",
+      "evaluation",
+      "enterprise-ai"
+    ],
+    "businessModel": "Data labelling, evaluation, and enterprise contracts",
+    "techStack": [
+      "Python",
+      "TypeScript",
+      "Kubernetes"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "openai",
+      "meta-ai",
+      "nvidia"
+    ],
+    "engineeringBlogUrl": "https://scale.com/blog",
+    "openSourceProjects": [],
+    "impactSummary": "Made high-quality human feedback and evaluation a scalable industrial input for model development.",
+    "sources": [
+      {
+        "title": "Scale AI blog",
+        "url": "https://scale.com/blog",
+        "publisher": "Scale AI",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  },
+  {
+    "id": "sakana-ai",
+    "name": "Sakana AI",
+    "logo": "https://logo.clearbit.com/sakana.ai",
+    "tagline": "Nature-inspired AI research",
+    "interestingFact": "Sakana AI explores evolutionary and collective intelligence approaches, including model merging and automated scientific discovery.",
+    "founded": 2023,
+    "founders": [
+      "David Ha",
+      "Llion Jones"
+    ],
+    "hq": {
+      "city": "Tokyo",
+      "country": "Japan"
+    },
+    "regions": [
+      "asia",
+      "global"
+    ],
+    "sectors": [
+      "research",
+      "foundation-models"
+    ],
+    "businessModel": "Research partnerships and grants",
+    "techStack": [
+      "Python",
+      "JAX",
+      "PyTorch"
+    ],
+    "relatedConcepts": [],
+    "relatedCompanies": [
+      "google-deepmind",
+      "openai"
+    ],
+    "engineeringBlogUrl": "https://sakana.ai/blog/",
+    "openSourceProjects": [
+      "Evolutionary Model Merge"
+    ],
+    "impactSummary": "Added a distinct research voice from Asia focused on efficient, nature-inspired model development.",
+    "sources": [
+      {
+        "title": "Sakana AI blog",
+        "url": "https://sakana.ai/blog/",
+        "publisher": "Sakana AI",
+        "accessedAt": "2026-12-02"
+      }
+    ],
+    "lastReviewedAt": "2026-12-02",
+    "status": "published"
+  }
+]

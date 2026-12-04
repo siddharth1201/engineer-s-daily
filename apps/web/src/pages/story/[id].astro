@@ -1,0 +1,168 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SaveButton from "../../components/SaveButton.astro";
+import { formatDate, getArticle, getCluster, relativeTime, shortDate } from "../../lib/api";
+import { DOMAIN_LABELS, DOMAIN_TONES } from "../../lib/types";
+
+const id = Astro.params.id ?? "";
+const article = await getArticle(id);
+
+if (!article) {
+  return Astro.redirect("/news");
+}
+
+const cluster = article.clusterId ? await getCluster(article.clusterId) : null;
+const coverage = (cluster?.coverage ?? []).filter((item) => item.id !== article.id).slice(0, 5);
+const isRepo = article.source.id === "github-trending";
+const pageTone = DOMAIN_TONES[article.domains[0] ?? ""] ?? "violet";
+const sectionTone = isRepo ? "amber" : article.category === "ai" ? "violet" : "teal";
+const sourceNote = isRepo
+  ? "This entry comes from the GitHub trending feed. The summary above is captured from the project's description; the repository has the code, issues, and docs."
+  : `This page is our editorial framing. The complete article lives at ${article.source.name} — read it there, then come back to save it or follow the thread.`;
+const continueLabel = isRepo ? "Open on GitHub ↗" : `Continue at ${article.source.name} ↗`;
+const readPayload = {
+  id: article.id,
+  title: article.title,
+  url: article.url,
+  source: article.source.name,
+};
+---
+
+<BaseLayout
+  title={`${article.title} — Engineer Daily`}
+  description={article.summary.slice(0, 180)}
+  section="news"
+  tone={pageTone}
+>
+  <script type="application/json" id="story-data" set:html={JSON.stringify(readPayload)} />
+
+  <header class="masthead story-masthead">
+    <div class="masthead-meta">
+      <a class="kicker" style="margin: 0;" href="/news">← News</a>
+      <span class="mono muted">{article.source.name}</span>
+      <span class="mono muted">{relativeTime(article.publishedAt)}</span>
+      <span class="mono muted">{article.readTimeMinutes} min read</span>
+    </div>
+    <h1>{article.title}</h1>
+    <div class="tag-row" style="margin-top: 14px;">
+      {article.domains.slice(0, 5).map((domain) => (
+        <a class="tag" data-tone={DOMAIN_TONES[domain] ?? "slate"} href={`/news?domain=${domain}`}>
+          {DOMAIN_LABELS[domain] ?? domain}
+        </a>
+      ))}
+      <span class:list={["tag", `impact-${article.impact}`]}>{article.impact}</span>
+      <span class="tag" data-tone={sectionTone}>
+        {isRepo ? "Repository" : article.category === "ai" ? "AI" : "Engineering"}
+      </span>
+    </div>
+    <div class="story-actions">
+      <SaveButton
+        id={article.id}
+        title={article.title}
+        url={article.url}
+        source={article.source.name}
+        summary={article.summary}
+        domains={article.domains}
+      />
+      <a class="button secondary" href={article.url} target="_blank" rel="noopener noreferrer">
+        {isRepo ? "Open on GitHub ↗" : "Read the original ↗"}
+      </a>
+    </div>
+  </header>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div class="prose story-body">
+      <p class="story-lede">{article.summary}</p>
+
+      {article.whyItMatters && (
+        <div class="why-box" style="margin-top: 22px;">
+          <strong>Why it matters</strong>
+          {article.whyItMatters}
+        </div>
+      )}
+
+      {article.keyTakeaways.length > 0 && (
+        <>
+          <h2>Key takeaways</h2>
+          <ul class="takeaway-list">
+            {article.keyTakeaways.map((takeaway) => <li>{takeaway}</li>)}
+          </ul>
+        </>
+      )}
+
+      <div class="source-note">
+        <p class="kicker neutral">{isRepo ? "About this repository" : "Read the full piece"}</p>
+        <p class="muted" style="margin: 0 0 12px;">
+          {sourceNote}
+        </p>
+        <a class="button" href={article.url} target="_blank" rel="noopener noreferrer">
+          {continueLabel}
+        </a>
+      </div>
+    </div>
+
+    <aside class="side-stack">
+      <div class="card" data-tone={pageTone}>
+        <p class="kicker">Source</p>
+        <h3 style="margin-bottom: 4px;">{article.source.name}</h3>
+        <p class="muted" style="font-size: 13px; margin: 0 0 12px;">
+          Published {shortDate(article.publishedAt)}
+        </p>
+        {article.author && <p class="muted" style="font-size: 13px;">By {article.author}</p>}
+        <a class="button secondary" href={article.url} target="_blank" rel="noopener noreferrer">
+          Open original ↗
+        </a>
+      </div>
+
+      <div class="card flat" data-tone="slate">
+        <p class="kicker neutral">Details</p>
+        <dl class="story-facts">
+          <dt>Published</dt><dd>{formatDate(article.publishedAt)}</dd>
+          <dt>Impact</dt><dd style="text-transform: capitalize;">{article.impact}</dd>
+          <dt>Reading</dt><dd>{article.readTimeMinutes} min</dd>
+          {article.audience.length > 0 && (
+            <>
+              <dt>Audience</dt>
+              <dd>{article.audience.slice(0, 3).join(", ")}</dd>
+            </>
+          )}
+        </dl>
+      </div>
+
+      {coverage.length > 0 && (
+        <div class="card" data-tone="violet">
+          <p class="kicker">Other coverage</p>
+          <ul class="coverage-list">
+            {coverage.map((item) => (
+              <li>
+                <a href={`/story/${item.id}`}>{item.title}</a>
+                <span class="mono muted">{item.source.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </aside>
+  </div>
+</BaseLayout>
+
+<script>
+  import { hasRead, markRead } from "../../lib/progress";
+
+  const element = document.getElementById("story-data");
+  if (element) {
+    try {
+      const data = JSON.parse(element.textContent || "{}");
+      if (data.id && !hasRead(data.id)) {
+        markRead({
+          id: data.id,
+          title: data.title || "",
+          url: data.url || "",
+          source: data.source || "",
+        });
+      }
+    } catch {
+      // Ignore malformed payloads; the page still renders.
+    }
+  }
+</script>

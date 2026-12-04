@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PracticeDrill from "../../components/PracticeDrill.tsx";
+import EmptyState from "../../components/EmptyState.astro";
+import { getQuestions } from "../../lib/api";
+
+const { questions } = await getQuestions({ limit: 100 });
+---
+
+<BaseLayout
+  title="Practice — Engineer Daily"
+  description="Interview-grade drills: system design, distributed systems, algorithms, debugging, and behavioral questions with hints and rubrics."
+  section="practice"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Interview practice</span>
+      <span class="mono muted">{questions.length} drills</span>
+    </div>
+    <h1>Answer out loud, then check yourself</h1>
+    <p class="lede">
+      Every drill is meant to be answered before you open the hint. The rubric is not a script — it is the list of
+      trade-offs and failure modes a strong answer has to reach.
+    </p>
+  </header>
+
+  <div style="margin-top: 26px;">
+    {questions.length === 0 ? (
+      <EmptyState
+        title="The question bank is being written"
+        body="Drills are authored in Git, reviewed, and seeded into the database before they appear here."
+        actionHref="/concepts"
+        actionLabel="Browse concepts instead"
+      />
+    ) : (
+      <PracticeDrill client:load questions={questions} />
+    )}
+  </div>
+</BaseLayout>

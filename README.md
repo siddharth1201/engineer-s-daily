@@ -1,211 +1,215 @@
 # Engineer Daily
 
-A curated daily learning OS for software engineers. Every morning at 05:30 UTC the curation engine locks a fresh set of articles, a company deep-dive, a concept reference, and an interview question — the newspaper model for technical growth.
+A daily learning OS for engineers. One edition, led by AI news, followed by
+systems thinking, a company, a concept, and an interview drill. Everything is
+sourced, deduplicated, and stored in Cloudflare D1.
 
 ## Stack
 
 | Layer | Tech |
 |---|---|
-| Backend | Cloudflare Worker (TypeScript) |
-| Storage | Cloudflare KV |
+| Backend | Cloudflare Worker (Hono, TypeScript) |
+| Storage | Cloudflare D1 (SQLite), FTS5 search |
 | Cron | Cloudflare Cron Triggers |
-| Frontend | React + Vite + Tailwind + TanStack Query |
-| Deployment | Cloudflare Workers + Cloudflare Pages |
+| Frontend | Astro 5 + React islands, deployed to Cloudflare Pages |
+| Content | Git-backed YAML/JSON/Markdown, Zod-validated at build time |
 
-## Project Structure
+## Project structure
 
 ```
 engineer-daily/
 ├── apps/
-│   ├── worker/          # Cloudflare Worker — API + feed engine + curation
+│   ├── worker/
 │   │   ├── src/
 │   │   │   ├── index.ts            # API router
-│   │   │   ├── scheduler.ts        # Cron handlers (hourly refresh + daily curation)
-│   │   │   ├── fetcher.ts          # Per-category RSS feed fetcher
-│   │   │   ├── feeds/              # RSS/Atom parser + feed sources
-│   │   │   ├── curation/           # Scoring, deduplication, daily pick selection
-│   │   │   └── knowledge/          # Bundled companies/concepts/questions loader
+│   │   │   ├── scheduler.ts        # Cron dispatch + daily curation + curriculum refresh
+│   │   │   ├── ingest/             # Source adapters, fetch, canonicalise, D1 store
+│   │   │   ├── curation/           # Ranking, clustering, edition composition
+│   │   │   ├── ai/                 # Editorial enrichment + shared text generation
+│   │   │   ├── content/            # Git content registry, seeding, continuous sync
+│   │   │   ├── routes/             # Public API + admin API
+│   │   │   └── lib/                # hash, date, http, map helpers
+│   │   ├── migrations/             # D1 schema migrations (0001…0004)
 │   │   └── wrangler.toml
-│   └── web/             # React frontend
-│       ├── src/
-│       │   ├── pages/              # Home, Feed, Companies, Concepts, Bookmarks
-│       │   ├── components/         # ArticleCard, ConceptCard, ReaderPanel, Sidebar
-│       │   ├── hooks/useProgress.ts # Streak, bookmarks, read history (localStorage)
-│       │   └── lib/api.ts          # API client
-│       └── vite.config.ts
-└── data/
-    ├── companies.json   # 20 curated companies (bundled into worker at build time)
-    ├── concepts.json    # 15 engineering concepts (bundled into worker at build time)
-    └── questions.json   # 12 interview questions (bundled into worker at build time)
+│   └── web/
+│       ├── src/pages/              # Astro routes
+│       ├── src/components/         # Astro + React islands
+│       ├── src/styles/global.css   # Semantic tone system
+│       └── public/                 # manifest.webmanifest, sw.js, icons
+├── content/                        # Source of truth (Git-backed)
+│   ├── sources/{ai,engineering}.yaml
+│   ├── companies.json
+│   ├── concepts.json
+│   ├── questions.json
+│   ├── lessons/*.md
+│   ├── paths/*.yaml
+│   ├── curriculum-sources.yaml     # External, openly licensed curriculum repos
+│   └── company-candidates.yaml     # Global daily company queue
+└── packages/content/               # Zod schemas, loaders, build to generated/*.json
 ```
 
-## How It Works
+## How it works
 
-- **Hourly cron** (`0 * * * *`): fetches all RSS/Atom feeds across 9 categories, normalizes articles, writes to KV with 2h TTL
-- **Daily cron** (`30 5 * * *`): reads today's feeds, scores articles (recency 40% + quality 40% + source rep 20%), deduplicates, picks 5–8 balanced articles + today's company + concept + interview question, locks in KV for 48h
-- **Knowledge base** (companies, concepts, questions) is bundled directly into the worker binary — no seeding needed, auto-updates on deploy
-- **User progress** (streak, bookmarks, read history) lives in `localStorage` — no auth required
+**Ingestion** — three crons fetch due sources at increasing breadth:
+`*/15 * * * *`, `0 * * * *`, and `0 */6 * * *`. Each run canonicalises URLs,
+deduplicates by URL hash (`INSERT OR IGNORE`), updates changed articles, and
+appends fetch-log and run rows. Repo-sourced items are excluded from the news
+feed and surfaced at `/repos`.
 
-## Local Development
+**Continuous curriculum content** — every ingestion run also calls
+`runCurriculumSync`. It lists files from the external repos in
+`content/curriculum-sources.yaml`, then **AI writes one original concept, one
+question, one lesson, and one company profile per day** using those files only
+as reference (never copying them). Each generated item is validated with the
+shared Zod schemas and inserted into D1 with an attribution link back to the
+source. The one-per-kind-per-day cap keeps usage inside typical free-tier
+limits; without an AI provider configured, a deterministic fallback fills the
+slot. State in `content_sync_files` prevents reprocessing. Existing Git-seeded
+records are never overwritten (`INSERT OR IGNORE`).
 
-### Prerequisites
+The two configured sources are both CC BY 4.0:
+- `donnemartin/system-design-primer`
+- `design-gurus/grokking-system-design` (official free companion)
 
-- Node.js 18+
-- npm 9+
+**Company of the day** — the `0 6 * * *` cron generates one company profile per
+day from `content/company-candidates.yaml`, including companies from China,
+India, Southeast Asia, Korea, Japan, Europe, and Latin America. The profile's
+centrepiece is an original "how this company makes money" section. With an AI
+provider configured it is generated; otherwise a deterministic fallback is
+used. Auto-added, no review gate.
 
-### 1. Install dependencies
+**Daily edition** — `30 5 * * *` composes an edition for the date, enriches its
+articles with "Why it matters" and takeaways, then (in development or with
+`AUTO_PUBLISH=true`) approves and publishes. In production it stops at a draft
+and waits for human review.
+
+**Living curriculum** — the same `0 6 * * *` cron links recent news to lessons,
+flags stale lessons, and records a changelog entry.
+
+**User progress** — streak, saves, follows, and read history live in
+`localStorage` (`ed:progress.v2`). No account required.
+
+## Local development
+
+Requires Node 22+ and npm 10+.
 
 ```bash
 npm install
+npm run content:build          # regenerate packages/content/generated/*.json
+npm run db:migrate:local       # apply D1 migrations to the local database
+npm run dev                    # worker on :8788, web on :4321
 ```
 
-### 2. Start both servers
+Cron triggers do not fire automatically in local development. Trigger them via
+the admin API (no token needed when `ADMIN_TOKEN` is unset in development):
 
 ```bash
-npm run dev
+curl -X POST http://127.0.0.1:8788/api/admin/seed
+curl -X POST http://127.0.0.1:8788/api/admin/ingest
+curl -X POST http://127.0.0.1:8788/api/admin/content/sync
+curl -X POST http://127.0.0.1:8788/api/admin/content/company-of-day
+curl -X POST http://127.0.0.1:8788/api/admin/editions/2026-12-03/compose
+curl -X POST http://127.0.0.1:8788/api/admin/editions/2026-12-03/publish
 ```
 
-- Worker API: `http://localhost:8788`
-- Frontend: `http://localhost:5174` (or 5173 if available)
-
-### 3. Seed local data and trigger curation
-
-The cron doesn't auto-fire in local dev. Run this once after starting the servers (and after any restart):
-
-```bash
-curl http://localhost:8788/_cron/hourly   # fetch feeds (~5s)
-sleep 5
-curl http://localhost:8788/_cron/daily    # curate daily picks
-```
-
-Then open `http://localhost:5174` — the homepage should show today's picks.
-
-> **One-liner version:**
-> ```bash
-> curl -s http://127.0.0.1:8788/_cron/hourly && sleep 5 && curl -s http://127.0.0.1:8788/_cron/daily
-> ```
-
-### 4. Updating the knowledge base
-
-Edit `data/companies.json`, `data/concepts.json`, or `data/questions.json` — changes are picked up automatically on the next server restart (data is bundled, not read from KV).
+Open `http://localhost:4321`.
 
 ## Deployment
 
-### Prerequisites
+1. Log in: `npx wrangler login`.
+2. Create the D1 database once and put its ID in `apps/worker/wrangler.toml`:
 
-- A [Cloudflare account](https://dash.cloudflare.com/sign-up) (free tier is sufficient)
-- Wrangler CLI logged in: `npx wrangler login`
+   ```bash
+   npx wrangler d1 create engineer-daily
+   npm run db:migrate:remote
+   ```
 
-### Step 1 — Create KV namespaces
+3. Seed Git content into D1:
 
-```bash
-cd apps/worker
-npx wrangler kv namespace create "KV"
-npx wrangler kv namespace create "KV" --preview
-```
+   ```bash
+   curl -X POST https://<worker>/api/admin/seed \
+     -H "Authorization: Bearer $ADMIN_TOKEN"
+   ```
 
-Copy the two namespace IDs from the output and update `apps/worker/wrangler.toml`:
+4. Deploy:
 
-```toml
-[[kv_namespaces]]
-binding = "KV"
-id = "<production-namespace-id>"
-preview_id = "<preview-namespace-id>"
-```
+   ```bash
+   npm run deploy
+   ```
 
-### Step 2 — Deploy the Worker
+   This runs `content:build`, deploys the worker, then deploys the web build
+   to Cloudflare Pages.
 
-```bash
-cd apps/worker
-npx wrangler deploy
-```
+5. Verify `GET /api/content/meta` and `GET /api/editions/latest`. Remember that
+   in production the first edition is a draft until approved, unless
+   `AUTO_PUBLISH=true`.
 
-Note the deployed Worker URL — it will look like:
-`https://engineer-daily-worker.<your-account>.workers.dev`
+The `KV` binding in `wrangler.toml` is currently unused; D1 is the store.
 
-### Step 3 — Deploy the Frontend
-
-```bash
-cd apps/web
-VITE_API_URL=https://engineer-daily-worker.<your-account>.workers.dev npm run build
-npx wrangler pages deploy dist --project-name engineer-daily
-```
-
-> On first run, `wrangler pages deploy` will create the Pages project automatically.
-
-The frontend URL will be: `https://engineer-daily.pages.dev`
-
-### Step 4 — Verify
-
-```bash
-# Check the worker is live
-curl https://engineer-daily-worker.<your-account>.workers.dev/api/concepts | head -c 200
-
-# Check daily picks (may be empty until 05:30 UTC fires)
-curl https://engineer-daily-worker.<your-account>.workers.dev/api/daily
-```
-
-The cron will fire automatically at 05:30 UTC on the first morning after deployment.
-
-## API Reference
+## API reference
 
 | Endpoint | Description |
 |---|---|
-| `GET /api/daily` | Today's curated picks (articles + company + concept + question) |
-| `GET /api/feed?category=AI` | Raw feed articles for a category |
-| `GET /api/companies` | All companies in the knowledge base |
-| `GET /api/company/:id` | Single company |
-| `GET /api/concepts` | All concepts |
-| `GET /api/concept/:id` | Single concept |
-| `GET /api/search?q=kafka` | Search across today's articles |
-| `GET /_cron/hourly` | Manually trigger feed refresh (dev only) |
-| `GET /_cron/daily` | Manually trigger daily curation (dev only) |
+| `GET /api/news`, `/api/news/:id` | Deduplicated article feed |
+| `GET /api/repos` | GitHub trending entries, separate from news |
+| `GET /api/editions`, `/api/editions/latest`, `/api/editions/:date` | Daily editions |
+| `GET /api/companies`, `/api/companies/:id` | Company library |
+| `GET /api/concepts`, `/api/concepts/:id` | Concept library |
+| `GET /api/questions`, `/api/paths`, `/api/lessons` | Curriculum |
+| `GET /api/search?q=…` | Search across all content types |
+| `GET /api/content/meta` | Live D1 content counts |
+| `POST /api/admin/seed` | Upsert Git content into D1 |
+| `POST /api/admin/ingest` | Run ingestion |
+| `POST /api/admin/content/sync` | Pull a batch of external curriculum files |
+| `POST /api/admin/content/company-of-day` | Generate today's company |
+| `POST /api/admin/editions/:date/compose` / `:date/publish` | Edition control |
+| `POST /api/admin/editorial/enrich` | AI editorial enrichment |
+| `POST /api/admin/editorial/:id/approve` / `/reject` | Human review |
+| `POST /api/admin/curriculum/refresh` | Lesson/news links + staleness flags |
+| `GET /api/admin/content/sync-runs` | Continuous content changelog |
 
-## Environment Variables
+## Environment variables
 
-### Worker (`apps/worker/wrangler.toml`)
+Worker (`apps/worker/wrangler.toml` / `.dev.vars`):
 
-| Variable | Value | Notes |
-|---|---|---|
-| `ENVIRONMENT` | `production` | Controls `/_cron/*` dev endpoints (disabled in production) |
-
-### Worker local dev (`apps/worker/.dev.vars`)
-
-| Variable | Value |
+| Variable | Notes |
 |---|---|
-| `ENVIRONMENT` | `development` |
+| `ENVIRONMENT` | `production` enables review gating and admin auth |
+| `SITE_URL` | Canonical URL |
+| `ADMIN_TOKEN` | Required for `/api/admin/*` in production |
+| `AUTO_PUBLISH` | `true` skips human review (not recommended in production) |
+| `EDITORIAL_PROVIDER` | `workers-ai` (default), `anthropic`, `openai`, `heuristic` |
+| `EDITORIAL_MODEL` / `ANTHROPIC_MODEL` / `OPENAI_MODEL` | Model overrides |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Provider keys |
 
-### Frontend (set at build time)
+The web app has no `VITE_API_URL`; it calls the Worker through the same origin
+in production and a dev proxy locally.
 
-| Variable | Example | Notes |
-|---|---|---|
-| `VITE_API_URL` | `https://engineer-daily-worker.xyz.workers.dev` | Leave unset for local dev (Vite proxy handles it) |
+**AI usage:** generation is capped at one concept, one question, one lesson, and
+one company per day (four short calls). Workers AI's standing free allocation is
+10,000 Neurons/day; a short Llama 3.1 8B call is roughly 15 Neurons, so this uses
+under 1% of the free allowance. Anthropic and OpenAI are credit-based rather
+than permanently free, but four short calls a day cost pennies. When no provider
+is configured, a deterministic fallback fills the slots.
 
-## Adding Content
+## Adding content
 
-### New company
+- **Company (curated):** add to `content/companies.json`, run `npm run content:build`, re-seed D1.
+- **Company (automatic):** add a candidate to `content/company-candidates.yaml`; the daily job picks it up.
+- **Concept / question / lesson / path:** edit `content/concepts.json`, `content/questions.json`, `content/lessons/*.md`, or `content/paths/*.yaml`; build and re-seed.
+- **New feed source:** add a record to `content/sources/ai.yaml` or `engineering.yaml`; `npm run content:validate` then build and re-seed.
+- **New external curriculum source:** add an entry to `content/curriculum-sources.yaml` with `repo`, `branch`, `license`, and path globs under `groups`.
 
-Edit `data/companies.json` — follow the existing schema. Redeploy worker.
+Re-seeding is safe: all entity inserts are upserts and removed Git items are deactivated.
 
-### New concept
-
-Edit `data/concepts.json` — or run the generation script (if built):
-```bash
-npx tsx scripts/generate-concepts.ts
-```
-Review output, merge into `data/concepts.json`, redeploy worker.
-
-### New RSS feed source
-
-Edit `apps/worker/src/feeds/sources.ts` — add a `FeedSource` entry. Redeploy worker.
-
-## What's Automated vs Manual
+## What's automated vs manual
 
 | Task | Automated | How |
 |---|---|---|
-| Fetch RSS feeds | Yes — every hour | Cloudflare Cron `0 * * * *` |
-| Curate daily picks | Yes — 05:30 UTC | Cloudflare Cron `30 5 * * *` |
-| Expire old feed cache | Yes — 2h TTL | KV built-in |
-| Expire old daily picks | Yes — 48h TTL | KV built-in |
-| Update knowledge base | On deploy | Edit JSON → `wrangler deploy` |
-| Add new feed sources | On deploy | Edit sources.ts → `wrangler deploy` |
+| Fetch news | Yes | Three ingestion crons |
+| Add concepts/questions/lessons/companies from external repos | Yes | Checked every ingestion run; AI writes at most one of each per day |
+| Add a company with a revenue-model section | Yes | Daily 06:00 UTC |
+| Compose daily edition | Yes | 05:30 UTC (draft in production) |
+| Publish edition | Manual in production | Admin approve + publish, or `AUTO_PUBLISH=true` |
+| Link news to lessons / flag stale | Yes | Daily 06:00 UTC |
+| Edit curated Git content | Manual | Edit `content/`, build, re-seed |

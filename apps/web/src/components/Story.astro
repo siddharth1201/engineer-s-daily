@@ -1,0 +1,69 @@
+---
+import { DOMAIN_LABELS, DOMAIN_TONES, parseJsonArray, type EditionItem } from "../lib/types";
+import { relativeTime } from "../lib/api";
+import SaveButton from "./SaveButton.astro";
+
+interface Props {
+  item: EditionItem;
+  lead?: boolean;
+}
+
+const { item, lead = false } = Astro.props;
+const domains = parseJsonArray(item.domains_json);
+const published = item.published_at;
+const storyId = item.article_id ?? item.id;
+const primaryTone = DOMAIN_TONES[domains[0] ?? ""] ?? "slate";
+const sectionTone = item.section_key === "engineering" ? "teal" : "violet";
+---
+
+<article class:list={["lead-story", { lead }]} data-tone={primaryTone}>
+  <div class="tag-row" style="margin-bottom: 10px;">
+    {domains.slice(0, 3).map((domain) => (
+      <a class="tag" data-tone={DOMAIN_TONES[domain] ?? "slate"} href={`/news?domain=${domain}`}>
+        {DOMAIN_LABELS[domain] ?? domain}
+      </a>
+    ))}
+    <span class="tag" data-tone={sectionTone}>{item.section_key === "engineering" ? "Engineering" : "AI"}</span>
+  </div>
+  <h3>
+    <a
+      href={`/story/${storyId}`}
+      data-read-id={storyId}
+      data-read-title={item.headline}
+      data-read-source={item.source_name}
+    >
+      {item.headline}
+    </a>
+  </h3>
+  {item.summary && <p class="story-summary">{item.summary}</p>}
+  {item.why_it_matters && (
+    <div class="why-box">
+      <strong>Why it matters</strong>
+      {item.why_it_matters}
+    </div>
+  )}
+  <div class="story-meta">
+    <span>{item.source_name}</span>
+    <span>{relativeTime(published)}</span>
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-read-id={storyId}
+      data-read-title={item.headline}
+      data-read-source={item.source_name}
+    >
+      Read the source ↗
+    </a>
+    <SaveButton
+      id={storyId}
+      title={item.headline}
+      url={item.url}
+      source={item.source_name}
+      summary={item.summary}
+      companySlug={item.company_slug ?? ""}
+      domains={domains}
+      compact
+    />
+  </div>
+</article>

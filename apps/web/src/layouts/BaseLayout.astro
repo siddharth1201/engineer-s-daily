@@ -1,0 +1,491 @@
+---
+import "../styles/global.css";
+import { toneForSection } from "../lib/types";
+import InstallButton from "../components/InstallButton.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  section?: string;
+  /** Override the page tone, e.g. a story inherits its primary domain. */
+  tone?: string;
+}
+
+const {
+  title,
+  description = "A daily learning OS for engineers: AI news, system design, companies, and interview practice.",
+  section,
+  tone,
+} = Astro.props;
+
+const pageTone = tone ?? toneForSection(section);
+
+const path = Astro.url.pathname;
+const nav = [
+  { href: "/", label: "Today" },
+  { href: "/saved", label: "Saved" },
+  { href: "/archive", label: "Archive" },
+  { href: "/news", label: "News" },
+  { href: "/repos", label: "Repos" },
+  { href: "/companies", label: "Companies" },
+  { href: "/concepts", label: "Concepts" },
+  { href: "/learn", label: "Learn" },
+  { href: "/practice", label: "Practice" },
+];
+const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#b33a12" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Engineer Daily" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      Critical styles for the install button and its spotlight. The browser
+      can reveal the button and start the coach mark before the main
+      stylesheet lands on a cold first load, so their essential look is
+      inlined here. Values intentionally match global.css.
+    -->
+    <style is:inline>
+      .install-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 0 13px;
+        border: 1px solid var(--accent, #b33a12);
+        border-radius: 999px;
+        background: var(--accent, #b33a12);
+        color: #fffaf5;
+        font: 650 12.5px/1.2 var(--sans, system-ui, sans-serif);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .install-button[hidden] {
+        display: none !important;
+      }
+      @media (max-width: 720px) {
+        .install-button {
+          width: 36px;
+          padding: 0;
+          justify-content: center;
+        }
+        .install-label {
+          display: none;
+        }
+      }
+      .install-spotlight {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(12, 10, 8, 0.6);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 320ms ease;
+      }
+      .install-spotlight.is-active {
+        opacity: 1;
+      }
+      body.is-spotlight .site-header {
+        z-index: 61;
+      }
+      body.is-spotlight .wordmark,
+      body.is-spotlight .site-nav,
+      body.is-spotlight .header-tools > :not(.install-button) {
+        opacity: 0.28;
+        transition: opacity 280ms ease;
+      }
+    </style>
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem("ed-theme");
+          if (stored === "dark" || stored === "light") {
+            document.documentElement.dataset.theme = stored;
+          }
+        } catch {}
+      })();
+    </script>
+    <script is:inline>
+      // Register early so Chrome can fire `beforeinstallprompt` on this visit.
+      // A narrow fetch handler keeps editorial content and API calls untouched.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+      // Capture an event that arrives before the body script is parsed.
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        window.__edInstallPrompt = event;
+      });
+      window.addEventListener("appinstalled", () => {
+        window.__edInstalled = true;
+      });
+    </script>
+  </head>
+  <body>
+    <div class="install-spotlight" id="install-spotlight" aria-hidden="true"></div>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="wordmark" href="/">
+          Engineer<span>Daily</span> <small>Est. 2026</small>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          {nav.map((item) => (
+            <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <div class="header-tools">
+          <InstallButton />
+          <a class="streak-chip" id="streak-chip" href="/saved" aria-label="Your reading streak" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3c.8 3.4-1.6 4.6-2.9 6.4A7.4 7.4 0 0 0 7.6 14a4.4 4.4 0 0 0 8.8 0c0-1.3-.5-2.4-1.2-3.4-.5 1.2-1.3 1.8-2.1 1.9.6-2.9-.1-6.2-1.1-9.5Z" />
+            </svg>
+            <span data-streak-count>0</span>
+            <span class="streak-unit">day streak</span>
+          </a>
+          <form class="search-form" action="/search" method="get" role="search">
+            <input type="search" name="q" placeholder="Search" aria-label="Search Engineer Daily" />
+            <button type="submit">Go</button>
+          </form>
+          <a class="icon-button mobile-search" href="/search" aria-label="Search Engineer Daily">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </a>
+          <button class="icon-button" type="button" id="theme-toggle" aria-label="Toggle theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class:list={["wrap", "page"]} data-section={section} data-tone={pageTone}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <a class="wordmark" href="/">Engineer<span>Daily</span></a>
+            <p class="muted" style="font-size: 13.5px; margin-top: 10px; max-width: 34ch;">
+              One edition a day. AI news first, then the systems thinking that makes it useful.
+            </p>
+          </div>
+          <div>
+            <h4>Read</h4>
+            <a href="/">Today's edition</a>
+            <a href="/archive">Archive</a>
+            <a href="/news">News feed</a>
+            <a href="/repos">Repos</a>
+            <a href="/saved">Saved</a>
+            <a href="/search">Search</a>
+          </div>
+          <div>
+            <h4>Learn</h4>
+            <a href="/learn">Learning paths</a>
+            <a href="/concepts">Concepts</a>
+            <a href="/practice">Interview practice</a>
+            <a href="/companies">Companies</a>
+          </div>
+          <div>
+            <h4>About</h4>
+            <a href="/about">Editorial standards</a>
+            <a href="/about#sources">Sources</a>
+            <a href="/about#curriculum">Curriculum</a>
+          </div>
+        </div>
+        <div class="footer-note">
+          <span>© {new Date().getFullYear()} Engineer Daily. Summaries link to the original source.</span>
+          <span class="mono">Built on Cloudflare · Content in Git</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const button = document.getElementById("theme-toggle");
+        if (!button) return;
+        button.addEventListener("click", () => {
+          const root = document.documentElement;
+          const current =
+            root.dataset.theme ??
+            (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          const next = current === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem("ed-theme", next);
+          } catch {}
+        });
+      })();
+    </script>
+
+    <script is:inline>
+      (() => {
+        const button = document.getElementById("install-button");
+        const spotlight = document.getElementById("install-spotlight");
+        const help = document.getElementById("install-help");
+        const helpText = document.getElementById("install-help-text");
+        const helpClose = help?.querySelector(".install-help-close");
+        if (!button) return;
+
+        let deferred = null;
+
+        // A user in the installed app sees no install affordance at all.
+        // `standalone`/`fullscreen` cover home-screen launches; the iOS and
+        // appinstalled flags cover the remaining cases.
+        const runningAsApp =
+          window.__edInstalled === true ||
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.navigator.standalone === true;
+        if (runningAsApp) {
+          button.hidden = true;
+          return;
+        }
+
+        // Retire the old one-time flag from earlier versions.
+        try {
+          localStorage.removeItem("ed-install-hint");
+        } catch {}
+
+        const label = button.querySelector(".install-label");
+        const setLabel = (text) => {
+          if (label) label.textContent = text;
+          button.setAttribute("aria-label", `${text} — add Engineer Daily to this device`);
+        };
+
+        const showHelp = () => {
+          if (!help) return;
+          const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+          helpText.textContent = ios
+            ? "In Safari, tap the Share button, then choose Add to Home Screen. In Chrome, open the ⋮ menu and choose Add to Home screen."
+            : "Open your browser menu (the ⋮ or ⋯ icon) and choose Install app or Add to Home screen.";
+          help.hidden = false;
+        };
+
+        // Coach mark: dim the page, pulse the button, fade back. Runs on
+        // every web load while the site is not installed.
+        const highlight = () => {
+          if (button.hidden || !spotlight) return;
+          document.body.classList.add("is-spotlight");
+          spotlight.classList.add("is-active");
+          button.classList.add("is-highlighted");
+          setTimeout(() => {
+            spotlight.classList.remove("is-active");
+            button.classList.remove("is-highlighted");
+            document.body.classList.remove("is-spotlight");
+          }, 1000);
+        };
+
+        const offer = (event) => {
+          if (!event || window.__edInstalled) return;
+          event.preventDefault();
+          deferred = event;
+          setLabel("Install app");
+          button.hidden = false;
+          highlight();
+        };
+
+        window.addEventListener("beforeinstallprompt", offer);
+        window.addEventListener("appinstalled", () => {
+          deferred = null;
+          button.hidden = true;
+          if (help) help.hidden = true;
+        });
+        if (window.__edInstallPrompt) offer(window.__edInstallPrompt);
+
+        // iOS Safari never fires beforeinstallprompt; offer manual steps instead.
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (ios && !window.navigator.standalone && !deferred) {
+          setLabel("Add to home");
+          button.hidden = false;
+          highlight();
+        }
+
+        button.addEventListener("click", () => {
+          if (deferred) {
+            const event = deferred;
+            deferred = null;
+            event.prompt();
+            event.userChoice.then((choice) => {
+              if (choice.outcome === "accepted") {
+                button.hidden = true;
+                if (help) help.hidden = true;
+              } else {
+                showHelp();
+              }
+            });
+            return;
+          }
+          showHelp();
+        });
+
+        helpClose?.addEventListener("click", () => {
+          if (help) help.hidden = true;
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && help) help.hidden = true;
+        });
+      })();
+    </script>
+
+    <script>
+      import {
+        computeStreak,
+        getState,
+        isFollowing,
+        isSaved,
+        markRead,
+        toggleFollow,
+        toggleSaved,
+      } from "../lib/progress";
+      import type { FollowKind } from "../lib/progress";
+
+      function syncSaveButtons() {
+        for (const node of document.querySelectorAll("[data-save-id]")) {
+          const button = node;
+          const id = button.getAttribute("data-save-id") || "";
+          const on = isSaved(id);
+          const title = button.getAttribute("data-save-title") || "story";
+          button.setAttribute("aria-pressed", on ? "true" : "false");
+          button.classList.toggle("is-saved", on);
+          button.setAttribute("aria-label", on ? `Remove ${title} from saved` : `Save ${title}`);
+          const label = button.querySelector(".save-label");
+          if (label) {
+            const next = on ? "Saved" : "Save";
+            if (label.textContent !== next) label.textContent = next;
+          }
+        }
+      }
+
+      function syncFollowButtons() {
+        for (const node of document.querySelectorAll("[data-follow-kind][data-follow-id]")) {
+          const kind = node.getAttribute("data-follow-kind") as FollowKind | null;
+          const id = node.getAttribute("data-follow-id") || "";
+          if (!kind) continue;
+          const on = isFollowing(kind, id);
+          const name = node.getAttribute("data-follow-name") || "this";
+          node.setAttribute("aria-pressed", on ? "true" : "false");
+          node.classList.toggle("is-following", on);
+          node.setAttribute("aria-label", on ? `Unfollow ${name}` : `Follow ${name}`);
+          const label = node.querySelector(".follow-label");
+          if (label) {
+            const next = on ? "Following" : "Follow";
+            if (label.textContent !== next) label.textContent = next;
+          }
+          const icon = node.querySelector(".follow-icon");
+          if (icon) {
+            const next = on ? "✓" : "+";
+            if (icon.textContent !== next) icon.textContent = next;
+          }
+        }
+      }
+
+      function syncStreak() {
+        const chip = document.getElementById("streak-chip");
+        if (!chip) return;
+        const state = getState();
+        const days = computeStreak(state.dayKeys);
+        const count = chip.querySelector("[data-streak-count]");
+        if (count) {
+          const next = String(days);
+          if (count.textContent !== next) count.textContent = next;
+        }
+        chip.hidden = days === 0;
+        chip.setAttribute(
+          "aria-label",
+          days === 0 ? "Your reading streak" : `${days} day reading streak`,
+        );
+      }
+
+      function syncAll() {
+        syncSaveButtons();
+        syncFollowButtons();
+        syncStreak();
+      }
+
+      function readTarget(event: Event) {
+        const target = event.target as Node | null;
+        return target instanceof Element ? target : target?.parentElement ?? null;
+      }
+
+      document.addEventListener("click", (event) => {
+        if (event.defaultPrevented) return;
+        const target = readTarget(event);
+        if (!target) return;
+
+        const save = target.closest("[data-save-id]");
+        if (save instanceof HTMLElement) {
+          event.preventDefault();
+          const domains = save.getAttribute("data-save-domains") || "";
+          toggleSaved({
+            id: save.getAttribute("data-save-id") || "",
+            title: save.getAttribute("data-save-title") || "",
+            url: save.getAttribute("data-save-url") || "",
+            source: save.getAttribute("data-save-source") || "",
+            summary: save.getAttribute("data-save-summary") || "",
+            companySlug: save.getAttribute("data-save-company") || undefined,
+            domains: domains ? domains.split(",").filter(Boolean) : [],
+          });
+          return;
+        }
+
+        const follow = target.closest("[data-follow-kind][data-follow-id]");
+        if (follow instanceof HTMLElement) {
+          event.preventDefault();
+          const kind = follow.getAttribute("data-follow-kind") as FollowKind | null;
+          if (kind) toggleFollow(kind, follow.getAttribute("data-follow-id") || "");
+          return;
+        }
+
+        const link = target.closest("a[data-read-id]");
+        if (link instanceof HTMLAnchorElement) {
+          markRead({
+            id: link.getAttribute("data-read-id") || "",
+            title: link.getAttribute("data-read-title") || "",
+            url: link.href,
+            source: link.getAttribute("data-read-source") || "",
+          });
+        }
+      });
+
+      window.addEventListener("ed:progress", syncAll);
+
+      // React islands and client-rendered lists add buttons after load.
+      const observer = new MutationObserver((records) => {
+        for (const record of records) {
+          if (record.addedNodes.length > 0) {
+            syncAll();
+            return;
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+
+      syncAll();
+    </script>
+  </body>
+</html>

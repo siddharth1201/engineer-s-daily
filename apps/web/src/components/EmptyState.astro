@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  body?: string;
+  actionHref?: string;
+  actionLabel?: string;
+}
+
+const { title, body = "Nothing here yet. The next edition is being assembled.", actionHref, actionLabel } =
+  Astro.props;
+---
+
+<div class="empty">
+  <h3>{title}</h3>
+  <p>{body}</p>
+  {actionHref && actionLabel && <a class="button secondary" href={actionHref}>{actionLabel}</a>}
+</div>

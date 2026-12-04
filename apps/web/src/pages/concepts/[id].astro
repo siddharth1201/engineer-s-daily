@@ -1,0 +1,139 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FollowButton from "../../components/FollowButton.astro";
+import { getConcept, relativeTime } from "../../lib/api";
+
+const id = Astro.params.id ?? "";
+const concept = await getConcept(id);
+
+if (!concept) {
+  return Astro.redirect("/concepts");
+}
+---
+
+<BaseLayout
+  title={`${concept.name} — Engineer Daily`}
+  description={concept.simpleExplanation}
+  section="concepts"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <a class="kicker" style="margin: 0;" href="/concepts">← Concepts</a>
+      <span class="mono muted">{concept.category}</span>
+      {concept.lastReviewedAt && <span class="mono muted">Reviewed {concept.lastReviewedAt}</span>}
+      <FollowButton kind="concepts" id={concept.id} name={concept.name} size="sm" />
+    </div>
+    <h1>{concept.name}</h1>
+    <p class="lede">{concept.simpleExplanation}</p>
+  </header>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div class="prose">
+      <h2>The simple version</h2>
+      <p>{concept.simpleExplanation}</p>
+
+      <h2>The advanced version</h2>
+      <p>{concept.advancedExplanation}</p>
+
+      {concept.realWorldUsage.length > 0 && (
+        <>
+          <h2>Where it shows up</h2>
+          <ul>
+            {concept.realWorldUsage.map((item) => <li>{item}</li>)}
+          </ul>
+        </>
+      )}
+
+      {concept.commonMistakes.length > 0 && (
+        <>
+          <h2>Common mistakes</h2>
+          <ul>
+            {concept.commonMistakes.map((item) => <li>{item}</li>)}
+          </ul>
+        </>
+      )}
+
+      {concept.interviewQuestions.length > 0 && (
+        <>
+          <h2>Interview questions</h2>
+          <ol>
+            {concept.interviewQuestions.map((item) => <li>{item}</li>)}
+          </ol>
+        </>
+      )}
+
+      {concept.lessons.length > 0 && (
+        <>
+          <h2>Lessons that use it</h2>
+          <ul>
+            {concept.lessons.map((lesson) => (
+              <li><a href={`/learn/lesson/${lesson.slug}`}>{lesson.title}</a></li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {concept.inTheNews.length > 0 && (
+        <>
+          <h2>In the news</h2>
+          <ul>
+            {concept.inTheNews.map((article) => (
+              <li>
+                <a href={article.url} target="_blank" rel="noopener noreferrer">{article.title}</a>
+                <span class="mono muted"> — {article.sourceName}, {relativeTime(article.publishedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+
+    <aside class="side-stack">
+      <div class="card" data-tone="green">
+        <p class="kicker">At a glance</p>
+        <p class="muted" style="font-size: 14px;">{concept.simpleExplanation}</p>
+        {concept.companiesUsing.length > 0 && (
+          <>
+            <p class="kicker neutral" style="margin-top: 16px;">Used by</p>
+            <div class="tag-row">
+              {concept.companiesUsing.map((company) => (
+                <span class="tag" data-tone="blue">{company}</span>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      {concept.relatedConcepts.length > 0 && (
+        <div class="card" data-tone="green">
+          <p class="kicker">Related concepts</p>
+          <div class="tag-row">
+            {concept.relatedConcepts.map((related) => (
+              <a class="tag" data-tone="green" href={`/concepts/${related}`}>{related}</a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {concept.resources.length > 0 && (
+        <div class="card" data-tone="slate">
+          <p class="kicker">Go deeper</p>
+          <ul class="compact-list">
+            {concept.resources.map((resource) => (
+              <li>
+                <a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.title}</a>
+                <span class="meta">{resource.type}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="card flat" data-tone="rose">
+        <p class="kicker neutral">Practice</p>
+        <p class="muted" style="font-size: 14px;">Answer the questions above out loud, then compare against the rubric in the practice section.</p>
+        <a class="button secondary" href="/practice">Open practice</a>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

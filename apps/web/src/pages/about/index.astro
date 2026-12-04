@@ -1,0 +1,180 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getContentMeta } from "../../lib/api";
+
+const meta = await getContentMeta();
+
+const stats = [
+  { label: "Sources", value: meta?.sources ?? 0 },
+  { label: "Companies", value: meta?.companies ?? 0 },
+  { label: "Concepts", value: meta?.concepts ?? 0 },
+  { label: "Lessons", value: meta?.lessons ?? 0 },
+  { label: "Drills", value: meta?.questions ?? 0 },
+];
+
+const principles = [
+  {
+    title: "Signal over volume",
+    body: "Every fetched item is canonicalised, deduplicated by URL and headline similarity, clustered, then ranked by source trust, freshness, and impact. The edition is deliberately small. A story only makes it if it changes what an engineer should know or do.",
+  },
+  {
+    title: "AI news leads, systems follow",
+    body: "The daily edition opens with Today in AI — the one place AI coverage lives. It closes with Engineering & systems, which connects the news to the architecture underneath it. There is no separate AI hub competing for attention.",
+  },
+  {
+    title: "Sources are global and explicit",
+    body: "The registry is a Git file, not a hardcoded list. It covers labs, engineering blogs, standards bodies, and independent writers across regions. Each source carries a tier and reputation score that feeds ranking directly.",
+  },
+  {
+    title: "Human review before publish",
+    body: "AI-assisted summaries and why-it-matters notes are drafted into a review queue. In production nothing is auto-published. The composer can assemble a draft, but a human has to approve the editorial layer.",
+  },
+  {
+    title: "Curriculum is stable, examples are living",
+    body: "Lessons are versioned and cited. The fundamentals change slowly; the examples do not. Each concept is linked to recent stories and to the companies that make it concrete, so the curriculum stays current without rewriting the basics.",
+  },
+  {
+    title: "Everything links to the original",
+    body: "Summaries are a map, not a destination. Every story, lesson source, and company profile links out. If a claim cannot be traced to a primary source, it does not belong in the edition.",
+  },
+];
+
+const pipeline = [
+  { step: "01", title: "Fetch", body: "Scheduled workers pull RSS, Atom, JSON Feed, and HTML sources on per-source intervals, respecting conditional requests." },
+  { step: "02", title: "Normalise", body: "URLs are canonicalised, tracking parameters stripped, and content hashed. Duplicate URLs and near-duplicate headlines collapse into one story." },
+  { step: "03", title: "Classify", body: "Each item is tagged with domains, content types, modalities, impact, lifecycle, and audience. Engineering sources must clear a relevance filter." },
+  { step: "04", title: "Curate", body: "Candidates are scored and clustered. The selector guarantees domain breadth for AI, caps per-source repetition, and fills remaining slots by score." },
+  { step: "05", title: "Compose", body: "The edition is assembled into two sections with a lead story, a company, a concept, and an interview question. It is stored as a draft." },
+  { step: "06", title: "Review & publish", body: "A human approves the draft. Published editions are immutable, archived by date, and indexed for search." },
+];
+---
+
+<BaseLayout
+  title="About — Engineer Daily"
+  description="How Engineer Daily is made: sources, curation, editorial standards, and the human review process."
+  section="about"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">About</span>
+      <span class="mono muted">Editorial standards · v1</span>
+    </div>
+    <h1>A daily learning OS, not another feed</h1>
+    <p class="lede">
+      Engineer Daily exists to answer one question each morning: what changed in AI and systems that an engineer should
+      actually understand? Everything here is built to make that answer short, sourced, and useful.
+    </p>
+
+    {meta && (
+      <div class="stats-strip">
+        {stats.map((stat) => (
+          <div>
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    )}
+  </header>
+
+  <section id="colour">
+    <div class="section-head" data-tone="violet">
+      <h2>How to read the colour</h2>
+      <span class="mono muted">Colour + label</span>
+    </div>
+    <div class="card flat" data-tone="slate">
+      <p class="muted" style="font-size: 14.5px; max-width: 70ch;">
+        Colour is a second label, never the only one. Each family has a tone for scanning, and the text label always
+        says what it is. Domain tags use a finer palette on top of these section tones.
+      </p>
+      <div class="tag-row">
+        <span class="tag" data-tone="violet">AI</span>
+        <span class="tag" data-tone="teal">Engineering</span>
+        <span class="tag" data-tone="amber">Repos</span>
+        <span class="tag" data-tone="blue">Companies</span>
+        <span class="tag" data-tone="green">Concepts</span>
+        <span class="tag" data-tone="rose">Practice</span>
+        <span class="tag" data-tone="sky">Learn</span>
+        <span class="tag" data-tone="rust">Saved</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="standards">
+    <div class="section-head">
+      <h2>Editorial standards</h2>
+      <span class="mono muted">Six rules</span>
+    </div>
+    <div class="grid-2">
+      {principles.map((principle) => (
+        <div class="card flat" data-tone="violet">
+          <h3 style="font-size: 20px; margin-bottom: 8px;">{principle.title}</h3>
+          <p class="muted" style="font-size: 14.5px; margin-bottom: 0;">{principle.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="section-head">
+      <h2>How the edition is made</h2>
+      <span class="mono muted">Fetch → publish</span>
+    </div>
+    <ol style="list-style: none; padding: 0; margin: 0; display: grid; gap: 12px;">
+      {pipeline.map((stage) => (
+        <li class="card flat" data-tone="violet" style="display: flex; gap: 18px; align-items: flex-start;">
+          <span class="mono" style="color: var(--tone); font-size: 13px; padding-top: 3px;">{stage.step}</span>
+          <span style="flex: 1;">
+            <h3 style="font-size: 19px; margin-bottom: 6px;">{stage.title}</h3>
+            <p class="muted" style="font-size: 14.5px; margin-bottom: 0;">{stage.body}</p>
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="curriculum">
+    <div class="section-head">
+      <h2>The curriculum</h2>
+      <span class="mono muted">Built to be learned from</span>
+    </div>
+    <div class="two-col">
+      <div class="prose">
+        <p>
+          The learning path is not a link dump. Each lesson states what you should be able to do by the end, explains
+          the mechanism, shows where it breaks, and cites the sources it draws from. Concepts are the connective
+          tissue: a concept page gives you the simplest true explanation first, then the detail an interview probes.
+        </p>
+        <p>
+          Drills are designed to be answered out loud before the hint is opened. The rubric lists the trade-offs a
+          strong answer has to reach, not a script to memorise. Company profiles exist to make the abstractions
+          concrete: what the company changed, how it makes money, what it runs on, and which systems ideas it
+          illustrates.
+        </p>
+        <p>
+          Content is authored in Git as MDX, YAML, and JSON, validated with schemas and cross-reference checks, then
+          seeded into D1. That means the library is reviewable, diffable, and reproducible — the same properties we
+          want from the systems we write about.
+        </p>
+      </div>
+      <aside class="side-stack">
+        <div class="card" data-tone="violet">
+          <p class="kicker">What we optimise for</p>
+          <ul style="padding-left: 1.1em; margin: 0; font-size: 14px;">
+            <li style="margin-bottom: 8px;">A reader who can explain the trade-off, not just name the technology.</li>
+            <li style="margin-bottom: 8px;">Stories with consequences, not press releases.</li>
+            <li style="margin-bottom: 8px;">Primary sources over summaries of summaries.</li>
+            <li>Curriculum that stays useful after the news cycle moves on.</li>
+          </ul>
+        </div>
+        <div class="card flat" data-tone="slate">
+          <p class="kicker neutral">Corrections</p>
+          <p class="muted" style="font-size: 14px; margin-bottom: 0;">
+            Found an error or a broken source? The registry and the lesson files are versioned, so corrections are
+            traceable. Open an issue against the repository with the edition date and the item.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

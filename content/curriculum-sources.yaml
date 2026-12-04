@@ -1,0 +1,59 @@
+# External, openly licensed curriculum sources.
+#
+# The worker pulls file lists from GitHub, then converts each file into one
+# original curriculum record (concept / question / company) with an explicit
+# attribution link back to the source. We never copy source text verbatim;
+# summaries are rewritten and cited.
+#
+# Both sources below are CC BY 4.0. Keep the attribution in `resources` and
+# in `content/sources.json`-style `sources` arrays on generated records.
+
+- id: system-design-primer
+  name: The System Design Primer
+  repo: donnemartin/system-design-primer
+  branch: master
+  license: CC BY 4.0
+  licenseUrl: https://creativecommons.org/licenses/by/4.0/
+  homepage: https://github.com/donnemartin/system-design-primer
+  groups:
+    - id: primer-topics
+      kind: concept
+      category: System Design
+      paths:
+        - README.md
+      maxItemsPerRun: 1
+    - id: primer-solutions
+      kind: question
+      paths:
+        - "solutions/system_design/*/README.md"
+      maxItemsPerRun: 2
+
+- id: grokking-system-design
+  name: Grokking System Design (official free companion)
+  repo: design-gurus/grokking-system-design
+  branch: main
+  license: CC BY 4.0
+  licenseUrl: https://creativecommons.org/licenses/by/4.0/
+  homepage: https://github.com/design-gurus/grokking-system-design
+  groups:
+    - id: grokking-patterns
+      kind: concept
+      category: System Design
+      paths:
+        - "patterns/*.md"
+      maxItemsPerRun: 2
+    - id: grokking-deep-dives
+      kind: lesson
+      paths:
+        - "deep-dives/*.md"
+      maxItemsPerRun: 1
+    - id: grokking-questions
+      kind: question
+      paths:
+        - "questions/*.md"
+      maxItemsPerRun: 2
+    - id: grokking-companies
+      kind: company
+      paths:
+        - "companies/*.md"
+      maxItemsPerRun: 1

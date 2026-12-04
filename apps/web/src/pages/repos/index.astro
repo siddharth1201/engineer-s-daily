@@ -1,0 +1,132 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SaveButton from "../../components/SaveButton.astro";
+import { getRepos, relativeTime } from "../../lib/api";
+import { DOMAIN_LABELS, DOMAIN_TONES } from "../../lib/types";
+
+const { articles: repos } = await getRepos(100);
+
+function repoParts(title: string): { owner: string; name: string } {
+  const [owner, ...rest] = title.split("/");
+  return { owner: owner ?? title, name: rest.join("/") || title };
+}
+
+function repoDescription(value: string): string {
+  const text = value
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return "";
+  const sentence = text.split(/(?<=[.!?])\s/)[0] ?? text;
+  if (sentence.length <= 200) return sentence;
+  return `${sentence.slice(0, 197).replace(/\s+\S*$/, "")}…`;
+}
+---
+
+<BaseLayout
+  title="Repos worth saving — Engineer Daily"
+  description="Open-source repositories worth a look: trending projects, agent tooling, and infrastructure you can actually use."
+  section="repos"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Open source</span>
+      <span class="mono muted">{repos.length} repos</span>
+    </div>
+    <h1>Repos worth saving</h1>
+    <p class="lede">
+      Trending repositories with a reason to exist, not just a star count. Save the ones you want to come back to —
+      they land in your <a href="/saved">library</a> with everything else.
+    </p>
+  </header>
+
+  {repos.length === 0 ? (
+    <div class="empty">
+      <h3>No repositories yet</h3>
+      <p>The trending feed is fetched every six hours. Check back shortly.</p>
+    </div>
+  ) : (
+    <>
+      <div class="interest-filter-row">
+        <input
+          class="filter-input"
+          id="repo-filter"
+          type="search"
+          placeholder="Filter repos by name, owner, or topic…"
+          aria-label="Filter repositories"
+        />
+      </div>
+      <p class="mono muted" style="margin-bottom: 18px;" id="repo-count">{repos.length} repos</p>
+
+      <div class="grid-2" id="repo-grid">
+        {repos.map((repo) => {
+          const { owner, name } = repoParts(repo.title);
+          const description = repoDescription(repo.summary);
+          const topics = repo.domains.filter((domain) => domain !== "open-source").slice(0, 3);
+          return (
+            <article
+              class="card repo-card"
+              data-tone="amber"
+              data-repo-text={`${owner} ${name} ${description} ${topics.join(" ")}`}
+            >
+              <p class="repo-owner mono">{owner}</p>
+              <h3>
+                <a href={repo.url} target="_blank" rel="noopener noreferrer">
+                  {name}
+                </a>
+              </h3>
+              {description && <p class="repo-desc muted">{description}</p>}
+              <div class="tag-row" style="margin-top: 10px;">
+                {topics.map((domain) => (
+                  <span class="tag" data-tone={DOMAIN_TONES[domain] ?? "slate"}>{DOMAIN_LABELS[domain] ?? domain}</span>
+                ))}
+              </div>
+              <div class="story-meta">
+                <span>{relativeTime(repo.publishedAt)}</span>
+                <a href={repo.url} target="_blank" rel="noopener noreferrer">
+                  Open on GitHub ↗
+                </a>
+                <SaveButton
+                  id={repo.id}
+                  title={`${owner}/${name}`}
+                  url={repo.url}
+                  source="GitHub"
+                  summary={description}
+                  domains={repo.domains}
+                  compact
+                />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <div class="empty" id="repo-empty" hidden>
+        <h3>No repos match that filter</h3>
+        <p>Try a shorter search.</p>
+      </div>
+    </>
+  )}
+</BaseLayout>
+
+<script>
+  const input = document.getElementById("repo-filter") as HTMLInputElement | null;
+  const count = document.getElementById("repo-count");
+  const empty = document.getElementById("repo-empty");
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-repo-text]"));
+
+  if (input) {
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const match =
+          query.length === 0 ||
+          (card.getAttribute("data-repo-text") || "").toLowerCase().includes(query);
+        card.hidden = !match;
+        if (match) visible += 1;
+      }
+      if (count) count.textContent = `${visible} of ${cards.length} repos`;
+      if (empty) empty.hidden = visible > 0;
+    });
+  }
+</script>

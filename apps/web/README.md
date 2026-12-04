@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# Engineer Daily web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Astro 5 site with React 19 islands, deployed through `@astrojs/cloudflare` to
+Cloudflare Pages.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From the repo root:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm run dev -w @engineer-daily/web     # http://localhost:4321
+npm run build -w @engineer-daily/web
+npm run typecheck -w @engineer-daily/web
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The dev server proxies API calls to the Worker on `http://localhost:8788`;
+start the Worker first with `npm run dev -w @engineer-daily/worker`.
+
+## Layout
+
+- `src/pages/` — Astro routes (edition, news, repos, companies, concepts, learn, practice, saved, personalize, search, story, archive, about)
+- `src/layouts/BaseLayout.astro` — header, footer, theme, progress sync, PWA install button and spotlight
+- `src/components/` — Astro components and React islands (`NewsExplorer`, `PracticeDrill`)
+- `src/lib/api.ts` — API client (same-origin `/api/*`)
+- `src/lib/progress.ts` — `localStorage` progress store
+- `src/lib/types.ts` — shared types, domain labels and categorical tone maps
+- `src/styles/global.css` — design tokens, semantic `data-tone` system, responsive rules
+- `public/` — `manifest.webmanifest`, `sw.js`, icons, favicon
+
+## Notes
+
+- No `VITE_API_URL`; the Worker is same-origin in production.
+- `astro check` still reports pre-existing implicit-any errors in inline scripts; `astro build` succeeds.
+- The install button is hidden until `beforeinstallprompt` fires. The one-second spotlight runs on every web load and is suppressed when running as an installed app.

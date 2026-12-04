@@ -1,0 +1,509 @@
+# Engineering and systems source registry
+#
+# These feeds power the "Engineering & systems" section that follows the AI
+# lead section. They keep the edition from becoming a pure AI feed.
+
+- id: netflix-tech
+  name: Netflix Tech Blog
+  homepage: "https://netflixtechblog.com"
+  feedUrl: "https://netflixtechblog.com/feed"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.93
+  fetchIntervalMinutes: 120
+  companySlug: netflix
+  region: us
+
+- id: stripe-engineering
+  name: Stripe Engineering
+  homepage: "https://stripe.com/blog/engineering"
+  feedUrl: "https://stripe.com/blog/engineering"
+  urlPattern: "^https://stripe\\.com/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.94
+  fetchIntervalMinutes: 120
+  companySlug: stripe
+  region: us
+
+- id: cloudflare-blog
+  name: Cloudflare Blog
+  homepage: "https://blog.cloudflare.com"
+  feedUrl: "https://blog.cloudflare.com/rss/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.92
+  fetchIntervalMinutes: 60
+  companySlug: cloudflare
+  region: us
+
+- id: discord-engineering
+  name: Discord Engineering
+  homepage: "https://discord.com/blog"
+  feedUrl: "https://discord.com/blog/rss.xml"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.87
+  fetchIntervalMinutes: 120
+  companySlug: discord
+  region: us
+
+- id: github-engineering
+  name: GitHub Blog
+  homepage: "https://github.blog"
+  feedUrl: "https://github.blog/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.89
+  fetchIntervalMinutes: 120
+  companySlug: github
+  region: us
+
+- id: vercel-engineering
+  name: Vercel Blog
+  homepage: "https://vercel.com/blog"
+  feedUrl: "https://vercel.com/atom"
+  adapter: atom
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.88
+  fetchIntervalMinutes: 120
+  companySlug: vercel
+  region: us
+
+- id: shopify-engineering
+  name: Shopify Engineering
+  homepage: "https://shopify.engineering"
+  feedUrl: "https://shopify.engineering/blog.atom"
+  adapter: atom
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.89
+  fetchIntervalMinutes: 120
+  companySlug: shopify
+  region: ca
+
+- id: aws-news
+  name: AWS News Blog
+  homepage: "https://aws.amazon.com/blogs/aws/"
+  feedUrl: "https://aws.amazon.com/blogs/aws/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.89
+  fetchIntervalMinutes: 120
+  region: us
+
+- id: google-cloud
+  name: Google Cloud Blog
+  homepage: "https://cloudblog.withgoogle.com"
+  feedUrl: "https://cloudblog.withgoogle.com/rss/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.88
+  fetchIntervalMinutes: 120
+  region: us
+
+- id: azure-blog
+  name: Azure Blog
+  homepage: "https://azure.microsoft.com/en-us/blog/"
+  feedUrl: "https://azure.microsoft.com/en-us/blog/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.86
+  fetchIntervalMinutes: 120
+  region: us
+
+- id: mongodb-blog
+  name: MongoDB Blog
+  homepage: "https://www.mongodb.com/blog"
+  feedUrl: "https://www.mongodb.com/blog/rss"
+  adapter: rss
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.83
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: postgres-news
+  name: PostgreSQL News
+  homepage: "https://www.postgresql.org/about/news/"
+  feedUrl: "https://www.postgresql.org/news.rss"
+  adapter: rss
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.87
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: martin-fowler
+  name: Martin Fowler
+  homepage: "https://martinfowler.com"
+  feedUrl: "https://martinfowler.com/feed.atom"
+  adapter: atom
+  tier: 1
+  category: engineering
+  reputation: 0.95
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: high-scalability
+  name: High Scalability
+  homepage: "http://highscalability.com"
+  feedUrl: "http://feeds.feedburner.com/HighScalability"
+  adapter: rss
+  tier: 2
+  category: engineering
+  reputation: 0.84
+  fetchIntervalMinutes: 240
+  region: global
+
+- id: infoq
+  name: InfoQ
+  homepage: "https://www.infoq.com"
+  feedUrl: "https://feed.infoq.com/"
+  adapter: rss
+  tier: 2
+  category: engineering
+  reputation: 0.85
+  fetchIntervalMinutes: 120
+  region: global
+
+- id: trail-of-bits
+  name: Trail of Bits Blog
+  homepage: "https://blog.trailofbits.com"
+  feedUrl: "https://blog.trailofbits.com/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  reputation: 0.91
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: google-security
+  name: Google Security Blog
+  homepage: "https://security.googleblog.com"
+  feedUrl: "https://security.googleblog.com/feeds/posts/default"
+  adapter: atom
+  tier: 1
+  category: engineering
+  reputation: 0.9
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: meta-engineering
+  name: Meta Engineering
+  homepage: "https://engineering.fb.com"
+  feedUrl: "https://engineering.fb.com/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.9
+  fetchIntervalMinutes: 120
+  region: us
+
+- id: spotify-engineering
+  name: Spotify Engineering
+  homepage: "https://engineering.atspotify.com"
+  feedUrl: "https://engineering.atspotify.com/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.87
+  fetchIntervalMinutes: 180
+  region: eu
+
+- id: airbnb-engineering
+  name: Airbnb Engineering
+  homepage: "https://medium.com/airbnb-engineering"
+  feedUrl: "https://medium.com/feed/airbnb-engineering"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.86
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: pinterest-engineering
+  name: Pinterest Engineering
+  homepage: "https://medium.com/pinterest-engineering"
+  feedUrl: "https://medium.com/feed/pinterest-engineering"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.85
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: slack-engineering
+  name: Slack Engineering
+  homepage: "https://slack.engineering"
+  feedUrl: "https://slack.engineering/feed/"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.85
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: dropbox-engineering
+  name: Dropbox Tech
+  homepage: "https://dropbox.tech"
+  feedUrl: "https://dropbox.tech/feed"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.86
+  fetchIntervalMinutes: 180
+  region: us
+
+- id: notion-engineering
+  name: Notion Engineering
+  homepage: "https://www.notion.com/blog/topic/engineering"
+  feedUrl: "https://www.notion.com/blog/topic/engineering"
+  urlPattern: "^https://www\\.notion\\.com/blog/[a-z0-9-]+$"
+  adapter: html
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.83
+  fetchIntervalMinutes: 240
+  region: us
+
+- id: supabase
+  name: Supabase Blog
+  homepage: "https://supabase.com/blog"
+  feedUrl: "https://supabase.com/rss.xml"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.85
+  fetchIntervalMinutes: 120
+  region: global
+
+- id: fly-io
+  name: Fly.io Blog
+  homepage: "https://fly.io/blog"
+  feedUrl: "https://fly.io/blog/feed.xml"
+  adapter: atom
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.84
+  fetchIntervalMinutes: 180
+  companySlug: fly-io
+  region: us
+
+- id: planetscale
+  name: PlanetScale Blog
+  homepage: "https://planetscale.com/blog"
+  feedUrl: "https://planetscale.com/blog/rss.xml"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.85
+  fetchIntervalMinutes: 180
+  companySlug: planetscale
+  region: us
+
+- id: cockroach-labs
+  name: Cockroach Labs Blog
+  homepage: "https://www.cockroachlabs.com/blog/"
+  feedUrl: "https://www.cockroachlabs.com/blog/"
+  urlPattern: "^https://www\\.cockroachlabs\\.com/blog/[a-z0-9-]+/$"
+  adapter: html
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.86
+  fetchIntervalMinutes: 180
+  companySlug: cockroachdb
+  region: us
+
+- id: confluent
+  name: Confluent Blog
+  homepage: "https://www.confluent.io/blog/"
+  feedUrl: "https://www.confluent.io/rss.xml"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.86
+  fetchIntervalMinutes: 180
+  companySlug: confluent
+  region: us
+
+- id: temporal
+  name: Temporal Blog
+  homepage: "https://temporal.io/blog"
+  feedUrl: "https://temporal.io/blog/feed.xml"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.84
+  fetchIntervalMinutes: 180
+  companySlug: temporal
+  region: us
+
+- id: hashicorp
+  name: HashiCorp Blog
+  homepage: "https://www.hashicorp.com/blog"
+  feedUrl: "https://www.hashicorp.com/blog/feed.xml"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.85
+  fetchIntervalMinutes: 180
+  companySlug: hashicorp
+  region: us
+
+- id: gitlab-engineering
+  name: GitLab Engineering
+  homepage: "https://about.gitlab.com/blog/"
+  feedUrl: "https://about.gitlab.com/atom.xml"
+  adapter: atom
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.85
+  fetchIntervalMinutes: 180
+  region: global
+
+- id: canva-engineering
+  name: Canva Engineering
+  homepage: "https://www.canva.dev/blog/engineering/"
+  feedUrl: "https://www.canva.dev/blog/engineering/feed.xml"
+  adapter: atom
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.82
+  fetchIntervalMinutes: 240
+  region: au
+
+- id: grab-engineering
+  name: Grab Engineering
+  homepage: "https://engineering.grab.com"
+  feedUrl: "https://engineering.grab.com/feed.xml"
+  adapter: rss
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.84
+  fetchIntervalMinutes: 240
+  region: sg
+
+- id: gojek-engineering
+  name: Gojek Engineering
+  homepage: "https://www.gojek.io/blog"
+  feedUrl: "https://www.gojek.io/blog/rss.xml"
+  adapter: rss
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.8
+  fetchIntervalMinutes: 240
+  region: id
+
+- id: zalando-engineering
+  name: Zalando Engineering
+  homepage: "https://engineering.zalando.com"
+  feedUrl: "https://engineering.zalando.com/feed.xml"
+  adapter: atom
+  tier: 1
+  category: engineering
+  official: true
+  reputation: 0.84
+  fetchIntervalMinutes: 240
+  region: eu
+
+- id: mercadolibre-tech
+  name: Mercado Libre Tech
+  homepage: "https://medium.com/mercadolibre-tech"
+  feedUrl: "https://medium.com/feed/mercadolibre-tech"
+  adapter: rss
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.8
+  fetchIntervalMinutes: 240
+  region: latam
+
+- id: flipkart-tech
+  name: Flipkart Tech
+  homepage: "https://blog.flipkart.tech"
+  feedUrl: "https://blog.flipkart.tech/feed"
+  adapter: rss
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.8
+  fetchIntervalMinutes: 240
+  region: in
+
+- id: phonepe-tech
+  name: PhonePe Tech
+  homepage: "https://tech.phonepe.com"
+  feedUrl: "https://tech.phonepe.com"
+  urlPattern: "^https://tech\\.phonepe\\.com/[a-z0-9]+(?:-[a-z0-9]+)+/$"
+  adapter: html
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.79
+  fetchIntervalMinutes: 240
+  region: in
+
+- id: razorpay-engineering
+  name: Razorpay Engineering
+  homepage: "https://engineering.razorpay.com"
+  feedUrl: "https://engineering.razorpay.com/feed"
+  adapter: rss
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.79
+  fetchIntervalMinutes: 240
+  region: in
+
+- id: naver-d2
+  name: NAVER D2
+  homepage: "https://d2.naver.com"
+  feedUrl: "https://d2.naver.com"
+  urlPattern: "^https://d2\\.naver\\.com/(helloworld|news)/\\d+$"
+  adapter: html
+  tier: 2
+  category: engineering
+  official: true
+  reputation: 0.8
+  fetchIntervalMinutes: 240
+  region: kr

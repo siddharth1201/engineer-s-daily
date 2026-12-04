@@ -1,0 +1,109 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Story from "../../components/Story.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { formatDate, getCompany, getConcept, getEdition, getQuestion } from "../../lib/api";
+import { parseJsonArray } from "../../lib/types";
+
+const date = Astro.params.date ?? "";
+const edition = await getEdition(date);
+
+if (!edition) {
+  return Astro.redirect("/archive");
+}
+
+const aiItems = edition.items.filter((item) => item.section_key === "ai").sort((a, b) => a.position - b.position);
+const engineeringItems = edition.items
+  .filter((item) => item.section_key === "engineering")
+  .sort((a, b) => a.position - b.position);
+
+const [company, concept, question] = await Promise.all([
+  edition.company_id ? getCompany(edition.company_id) : Promise.resolve(null),
+  edition.concept_id ? getConcept(edition.concept_id) : Promise.resolve(null),
+  edition.question_id ? getQuestion(edition.question_id) : Promise.resolve(null),
+]);
+
+const domains = new Set<string>();
+for (const item of edition.items) for (const domain of parseJsonArray(item.domains_json)) domains.add(domain);
+---
+
+<BaseLayout
+  title={`${formatDate(date)} — Engineer Daily`}
+  description={`The Engineer Daily edition for ${formatDate(date)}.`}
+  section="archive"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <a class="kicker" style="margin: 0;" href="/archive">← Archive</a>
+      <span class="mono muted">{formatDate(date)}</span>
+      <span class="tag neutral">{edition.status}</span>
+    </div>
+    <h1>Today in AI &amp; systems</h1>
+    <p class="lede">
+      {aiItems.length} AI {aiItems.length === 1 ? "story" : "stories"} and {engineeringItems.length} engineering
+      {engineeringItems.length === 1 ? " read" : " reads"} from {new Set(edition.items.map((item) => item.source_name)).size}
+      sources across {domains.size} domains.
+    </p>
+  </header>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div>
+      <div class="section-head" data-tone="violet">
+        <h2>Today in AI</h2>
+        <span class="mono muted">{aiItems.length} stories</span>
+      </div>
+      {aiItems.length > 0 ? (
+        aiItems.map((item, index) => <Story item={item} lead={index === 0} />)
+      ) : (
+        <EmptyState title="No AI stories in this edition" />
+      )}
+
+      <div class="section-head" data-tone="teal">
+        <h2>Engineering &amp; systems</h2>
+        <span class="mono muted">{engineeringItems.length} reads</span>
+      </div>
+      {engineeringItems.length > 0 ? (
+        engineeringItems.map((item) => <Story item={item} />)
+      ) : (
+        <EmptyState title="No engineering reads in this edition" />
+      )}
+    </div>
+
+    <aside class="side-stack">
+      {company && (
+        <div class="card" data-tone="blue">
+          <p class="kicker">Company of the day</p>
+          <h3>{company.name}</h3>
+          <p class="muted" style="font-size: 14px;">{company.tagline}</p>
+          <p style="font-size: 14px;">{company.interestingFact}</p>
+          <a class="button secondary" href={`/companies/${company.id}`}>Company profile</a>
+        </div>
+      )}
+      {concept && (
+        <div class="card" data-tone="green">
+          <p class="kicker">Concept of the day</p>
+          <h3>{concept.name}</h3>
+          <p class="muted" style="font-size: 12px;">{concept.category}</p>
+          <p style="font-size: 14px;">{concept.simpleExplanation}</p>
+          <a class="button secondary" href={`/concepts/${concept.id}`}>Explain it properly</a>
+        </div>
+      )}
+      {question && (
+        <div class="card" data-tone="rose">
+          <p class="kicker">Interview question</p>
+          <p style="font-size: 15px; font-weight: 600;">{question.question}</p>
+          <div class="tag-row" style="margin: 12px 0;">
+            <span class="tag" data-tone="rose">{question.type}</span>
+            <span class="tag">{question.difficulty}</span>
+          </div>
+          {question.hint && (
+            <details>
+              <summary class="mono muted" style="cursor: pointer;">Show hint</summary>
+              <p style="font-size: 14px; margin-top: 8px;">{question.hint}</p>
+            </details>
+          )}
+        </div>
+      )}
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { getCompanies } from "../../lib/api";
+
+const q = Astro.url.searchParams.get("q") ?? "";
+const { companies } = await getCompanies({ q, limit: 200 });
+
+const byRegion = new Map<string, number>();
+for (const company of companies) {
+  const region = company.hq?.country ?? company.regions[0] ?? "Global";
+  byRegion.set(region, (byRegion.get(region) ?? 0) + 1);
+}
+---
+
+<BaseLayout
+  title="Companies — Engineer Daily"
+  description="A global, impact-driven library of the companies whose engineering decisions shape the industry."
+  section="companies"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Company library</span>
+      <span class="mono muted">{companies.length} profiles · {byRegion.size} countries</span>
+    </div>
+    <h1>Companies that changed the defaults</h1>
+    <p class="lede">
+      Not a startup directory. Each profile explains what the company changed, how it makes money, what it runs on,
+      and which systems concepts it makes concrete.
+    </p>
+    <form method="get" style="margin-top: 18px; display: flex; gap: 8px; max-width: 420px;">
+      <input
+        type="search"
+        name="q"
+        value={q}
+        placeholder="Search companies, sectors, or impact"
+        aria-label="Search companies"
+        style="flex: 1; border: 1px solid var(--line); background: var(--paper-raised); color: var(--ink); border-radius: 999px; padding: 10px 16px;"
+      />
+      <button class="button" type="submit">Search</button>
+    </form>
+  </header>
+
+  {companies.length === 0 ? (
+    <div style="margin-top: 26px;">
+      <EmptyState title="No companies found" body="Try a different search term." actionHref="/companies" actionLabel="Clear search" />
+    </div>
+  ) : (
+    <div class="grid-3" style="margin-top: 30px;">
+      {companies.map((company) => (
+        <a class="card card-link" data-tone="blue" href={`/companies/${company.id}`}>
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            {company.logo && (
+              <img
+                src={company.logo}
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                style="border-radius: 9px; background: var(--paper); object-fit: contain;"
+              />
+            )}
+            <div>
+              <h3 style="font-size: 19px;">{company.name}</h3>
+              <p class="mono muted" style="margin: 2px 0 0;">
+                {company.hq?.country ?? company.regions[0] ?? "Global"}
+              </p>
+            </div>
+          </div>
+          <p class="muted" style="font-size: 14px;">{company.tagline}</p>
+          <div class="tag-row">
+            {company.sectors.slice(0, 3).map((sector) => <span class="tag">{sector}</span>)}
+          </div>
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

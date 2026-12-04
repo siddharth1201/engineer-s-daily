@@ -1,0 +1,265 @@
+# Daily "company of the day" queue.
+#
+# One company per day is generated from this list and inserted into D1 with an
+# original "how this company makes money" section. The list is deliberately
+# global: the point is to learn how different markets build and monetise
+# engineering, not to mirror the US tech press.
+#
+# `id` must be a kebab-case slug. Companies already in `content/companies.json`
+# are skipped automatically.
+
+- id: bytedance
+  name: ByteDance
+  country: China
+  region: apac
+  sectors: [consumer, content, foundation-models]
+  homepage: https://www.bytedance.com
+  note: Recommendation systems at global scale; TikTok and Douyin.
+
+- id: tencent
+  name: Tencent
+  country: China
+  region: apac
+  sectors: [consumer, gaming, infrastructure]
+  homepage: https://www.tencent.com
+  note: WeChat as a super-app platform; large-scale gaming and cloud.
+
+- id: alibaba
+  name: Alibaba
+  country: China
+  region: apac
+  sectors: [enterprise, consumer, infrastructure]
+  homepage: https://www.alibabagroup.com
+  note: Commerce infrastructure, cloud, and payment rails.
+
+- id: huawei
+  name: Huawei
+  country: China
+  region: apac
+  sectors: [infrastructure, hardware]
+  homepage: https://www.huawei.com
+  note: Telecom and networking equipment; large private R&D operation.
+
+- id: xiaomi
+  name: Xiaomi
+  country: China
+  region: apac
+  sectors: [consumer, hardware, iot]
+  homepage: https://www.mi.com
+  note: Hardware plus internet services monetisation.
+
+- id: meituan
+  name: Meituan
+  country: China
+  region: apac
+  sectors: [consumer, logistics]
+  homepage: https://www.meituan.com
+  note: Local services, dispatch and route optimisation at huge volume.
+
+- id: jd-com
+  name: JD.com
+  country: China
+  region: apac
+  sectors: [consumer, logistics]
+  homepage: https://www.jd.com
+  note: Owned logistics network and supply-chain engineering.
+
+- id: netease
+  name: NetEase
+  country: China
+  region: apac
+  sectors: [gaming, content]
+  homepage: https://www.netease.com
+  note: Game engines and large online worlds.
+
+- id: shein
+  name: Shein
+  country: China
+  region: global
+  sectors: [consumer, commerce]
+  homepage: https://www.sheingroup.com
+  note: Algorithmic supply chain and fast-fashion logistics.
+
+- id: grab
+  name: Grab
+  country: Singapore
+  region: apac
+  sectors: [consumer, logistics, fintech]
+  homepage: https://www.grab.com
+  note: Mobility, delivery and payments across Southeast Asia.
+
+- id: sea-limited
+  name: Sea Limited
+  country: Singapore
+  region: apac
+  sectors: [gaming, commerce, fintech]
+  homepage: https://www.sea.com
+  note: Shopee, Garena and SeaMoney in one group.
+
+- id: goto
+  name: GoTo
+  country: Indonesia
+  region: apac
+  sectors: [consumer, logistics, fintech]
+  homepage: https://www.goto.co.id
+  note: Largest Indonesian tech group; ride-hailing and commerce.
+
+- id: flipkart
+  name: Flipkart
+  country: India
+  region: apac
+  sectors: [consumer, commerce, logistics]
+  homepage: https://www.flipkart.com
+  note: Indian commerce at massive peak loads.
+
+- id: reliance-jio
+  name: Reliance Jio
+  country: India
+  region: apac
+  sectors: [infrastructure, consumer, telecom]
+  homepage: https://www.jio.com
+  note: Built a national mobile data network from scratch.
+
+- id: paytm
+  name: Paytm
+  country: India
+  region: apac
+  sectors: [fintech, consumer]
+  homepage: https://paytm.com
+  note: Payments and financial services at population scale.
+
+- id: naver
+  name: Naver
+  country: South Korea
+  region: apac
+  sectors: [consumer, content, ai]
+  homepage: https://www.naver.com
+  note: Search portal, messenger, and large language model research.
+
+- id: kakao
+  name: Kakao
+  country: South Korea
+  region: apac
+  sectors: [consumer, content, fintech]
+  homepage: https://www.kakaocorp.com
+  note: KakaoTalk as a communications platform.
+
+- id: samsung
+  name: Samsung Electronics
+  country: South Korea
+  region: apac
+  sectors: [hardware, infrastructure]
+  homepage: https://www.samsung.com
+  note: Semiconductor manufacturing and device engineering.
+
+- id: rakuten
+  name: Rakuten
+  country: Japan
+  region: apac
+  sectors: [commerce, fintech, telecom]
+  homepage: https://www.rakuten.co.jp
+  note: Commerce ecosystem plus a mobile network operator.
+
+- id: softbank
+  name: SoftBank Group
+  country: Japan
+  region: apac
+  sectors: [telecom, investing]
+  homepage: https://group.softbank
+  note: Telecom infrastructure and global technology investing.
+
+- id: sap
+  name: SAP
+  country: Germany
+  region: eu
+  sectors: [enterprise, infrastructure]
+  homepage: https://www.sap.com
+  note: Enterprise systems that run global supply chains.
+
+- id: spotify
+  name: Spotify
+  country: Sweden
+  region: eu
+  sectors: [content, consumer]
+  homepage: https://www.spotify.com
+  note: Streaming at scale and recommendation infrastructure.
+
+- id: klarna
+  name: Klarna
+  country: Sweden
+  region: eu
+  sectors: [fintech, commerce]
+  homepage: https://www.klarna.com
+  note: Buy-now-pay-later and fraud/risk engineering.
+
+- id: delivery-hero
+  name: Delivery Hero
+  country: Germany
+  region: eu
+  sectors: [consumer, logistics]
+  homepage: https://www.deliveryhero.com
+  note: Global food delivery marketplace operations.
+
+- id: asml
+  name: ASML
+  country: Netherlands
+  region: eu
+  sectors: [hardware, infrastructure]
+  homepage: https://www.asml.com
+  note: Lithography machines at the centre of chip manufacturing.
+
+- id: mistral-ai
+  name: Mistral AI
+  country: France
+  region: eu
+  sectors: [foundation-models, infrastructure]
+  homepage: https://mistral.ai
+  note: Open-weight frontier models from Europe.
+
+- id: revolut
+  name: Revolut
+  country: United Kingdom
+  region: eu
+  sectors: [fintech, consumer]
+  homepage: https://www.revolut.com
+  note: Multi-currency banking app with a global payments core.
+
+- id: shopify
+  name: Shopify
+  country: Canada
+  region: americas
+  sectors: [commerce, infrastructure]
+  homepage: https://www.shopify.com
+  note: Commerce infrastructure for independent merchants.
+
+- id: canva
+  name: Canva
+  country: Australia
+  region: apac
+  sectors: [content, consumer, ai]
+  homepage: https://www.canva.com
+  note: Collaborative design with a very large free tier.
+
+- id: atlassian
+  name: Atlassian
+  country: Australia
+  region: apac
+  sectors: [enterprise, infrastructure]
+  homepage: https://www.atlassian.com
+  note: Developer collaboration tooling and cloud migrations.
+
+- id: mercadolibre
+  name: MercadoLibre
+  country: Argentina
+  region: latam
+  sectors: [commerce, fintech, logistics]
+  homepage: https://www.mercadolibre.com
+  note: Latin American commerce and payments ecosystem.
+
+- id: nubank
+  name: Nubank
+  country: Brazil
+  region: latam
+  sectors: [fintech, consumer]
+  homepage: https://www.nubank.com.br
+  note: Digital banking at continental scale.

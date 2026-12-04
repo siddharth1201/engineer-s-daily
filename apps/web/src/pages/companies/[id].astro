@@ -1,0 +1,145 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import FollowButton from "../../components/FollowButton.astro";
+import { getCompanies, getCompany, getConcepts } from "../../lib/api";
+
+const id = Astro.params.id ?? "";
+const [company, conceptsResponse, companiesResponse] = await Promise.all([
+  getCompany(id),
+  getConcepts(),
+  getCompanies({ limit: 200 }),
+]);
+
+if (!company) {
+  return Astro.redirect("/companies");
+}
+
+const conceptNames = new Map(conceptsResponse.concepts.map((concept) => [concept.id, concept.name]));
+const companyNames = new Map(companiesResponse.companies.map((item) => [item.id, item.name]));
+---
+
+<BaseLayout
+  title={`${company.name} — Engineer Daily`}
+  description={`${company.tagline}. ${company.impactSummary ?? company.interestingFact}`}
+  section="companies"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <a class="kicker" style="margin: 0;" href="/companies">← Companies</a>
+      {company.hq?.country && <span class="mono muted">{company.hq.city ? `${company.hq.city}, ` : ""}{company.hq.country}</span>}
+      {company.founded && <span class="mono muted">Founded {company.founded}</span>}
+    </div>
+    <div class="company-head">
+      {company.logo && (
+        <img
+          src={company.logo}
+          alt=""
+          width="64"
+          height="64"
+          style="border-radius: 14px; background: var(--paper-raised); border: 1px solid var(--line); object-fit: contain; padding: 8px;"
+        />
+      )}
+      <div>
+        <h1>{company.name}</h1>
+        <p class="lede" style="margin: 8px 0 0;">{company.tagline}</p>
+        <div class="tag-row" style="margin-top: 12px;">
+          <FollowButton kind="companies" id={company.id} name={company.name} size="sm" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div>
+      <div class="section-head">
+        <h2>Why it matters</h2>
+      </div>
+      <p class="lede">{company.impactSummary ?? company.interestingFact}</p>
+
+      <div class="section-head">
+        <h2>The interesting detail</h2>
+      </div>
+      <p>{company.interestingFact}</p>
+
+      <div class="section-head">
+        <h2>How it works</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card flat" data-tone="blue">
+          <p class="kicker neutral">Business model</p>
+          <p style="margin: 0;">{company.businessModel || "Not documented yet."}</p>
+        </div>
+        <div class="card flat" data-tone="blue">
+          <p class="kicker neutral">Technology</p>
+          <div class="tag-row">
+            {company.techStack.length > 0
+              ? company.techStack.map((item) => <span class="tag">{item}</span>)
+              : <span class="muted">Not documented yet.</span>}
+          </div>
+        </div>
+      </div>
+
+      {company.openSourceProjects.length > 0 && (
+        <>
+          <div class="section-head" data-tone="lime">
+            <h2>Open source</h2>
+          </div>
+          <div class="tag-row">
+            {company.openSourceProjects.map((project) => (
+              <span class="tag" data-tone="lime">{project}</span>
+            ))}
+          </div>
+        </>
+      )}
+
+      {company.founders.length > 0 && (
+        <>
+          <div class="section-head">
+            <h2>Founders</h2>
+          </div>
+          <p>{company.founders.join(", ")}</p>
+        </>
+      )}
+    </div>
+
+    <aside class="side-stack">
+      <div class="card" data-tone="blue">
+        <p class="kicker">Profile</p>
+        <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px;">
+          <dt class="muted">Founded</dt><dd style="margin: 0;">{company.founded ?? "—"}</dd>
+          <dt class="muted">HQ</dt><dd style="margin: 0;">{company.hq?.city ? `${company.hq.city}, ` : ""}{company.hq?.country ?? "Global"}</dd>
+          <dt class="muted">Regions</dt><dd style="margin: 0;">{company.regions.join(", ")}</dd>
+          <dt class="muted">Sectors</dt><dd style="margin: 0;">{company.sectors.join(", ") || "—"}</dd>
+          <dt class="muted">Reviewed</dt><dd style="margin: 0;">{company.lastReviewedAt ?? "—"}</dd>
+        </dl>
+        {company.engineeringBlogUrl && (
+          <a class="button secondary" href={company.engineeringBlogUrl} target="_blank" rel="noopener noreferrer" style="margin-top: 14px;">
+            Engineering blog ↗
+          </a>
+        )}
+      </div>
+
+      {(company.relatedConcepts ?? []).length > 0 && (
+        <div class="card" data-tone="green">
+          <p class="kicker">Concepts it makes concrete</p>
+          <div class="tag-row">
+            {(company.relatedConcepts ?? []).map((conceptId) => (
+              <a class="tag" data-tone="green" href={`/concepts/${conceptId}`}>{conceptNames.get(conceptId) ?? conceptId}</a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(company.relatedCompanies ?? []).length > 0 && (
+        <div class="card" data-tone="blue">
+          <p class="kicker">Related companies</p>
+          <div class="tag-row">
+            {(company.relatedCompanies ?? []).map((companyId) => (
+              <a class="tag" data-tone="blue" href={`/companies/${companyId}`}>{companyNames.get(companyId) ?? companyId}</a>
+            ))}
+          </div>
+        </div>
+      )}
+    </aside>
+  </div>
+</BaseLayout>

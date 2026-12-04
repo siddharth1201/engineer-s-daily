@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { getPaths } from "../../lib/api";
+
+const { paths } = await getPaths();
+---
+
+<BaseLayout
+  title="Learn — Engineer Daily"
+  description="A real system design curriculum: stable lessons, living examples, and interview-grade drills."
+  section="learn"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Curriculum</span>
+      <span class="mono muted">{paths.length} learning {paths.length === 1 ? "path" : "paths"}</span>
+    </div>
+    <h1>Learn the systems, not the trivia</h1>
+    <p class="lede">
+      A stable spine of lessons with a living layer: each lesson is reviewed, cited, and linked to the news that makes
+      it concrete. Start with foundations, then move to case studies.
+    </p>
+  </header>
+
+  {paths.length === 0 ? (
+    <div style="margin-top: 30px;">
+      <EmptyState title="Curriculum is being written" body="Lessons are validated in Git and seeded into D1 before they appear here." />
+    </div>
+  ) : (
+    <div class="grid-2" style="margin-top: 30px;">
+      {paths.map((path) => (
+        <a class="card card-link" data-tone="sky" href={`/learn/${path.slug}`}>
+          <div class="tag-row" style="margin-bottom: 12px;">
+            <span class="tag" data-tone="sky">{path.level}</span>
+            <span class="tag">{path.estimatedHours}h</span>
+            <span class="tag">{path.status}</span>
+          </div>
+          <h3 style="font-size: 24px;">{path.title}</h3>
+          <p class="muted" style="font-size: 14px; margin-top: 8px;">{path.description}</p>
+          <p class="mono muted" style="margin-top: 14px;">For {path.audience}</p>
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

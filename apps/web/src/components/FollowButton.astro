@@ -1,0 +1,33 @@
+---
+/**
+ * Follow toggle for a company, topic, source, or concept.
+ *
+ * `compact` renders a generic Follow/Following label instead of the entity
+ * name, which is useful on cards where the name is already the heading.
+ */
+interface Props {
+  kind: "companies" | "domains" | "sources" | "concepts";
+  id: string;
+  name: string;
+  size?: "sm" | "md";
+  compact?: boolean;
+  /** Optional content tone; following state still resolves to brand rust. */
+  tone?: string;
+}
+
+const { kind, id, name, size = "md", compact = false, tone } = Astro.props;
+---
+
+<button
+  class:list={["follow-button", `follow-${size}`, { compact }]}
+  type="button"
+  data-tone={tone}
+  data-follow-kind={kind}
+  data-follow-id={id}
+  data-follow-name={name}
+  aria-pressed="false"
+  aria-label={`Follow ${name}`}
+>
+  <span class="follow-icon" aria-hidden="true">+</span>
+  {compact ? <span class="follow-label">Follow</span> : <span class="follow-name">{name}</span>}
+</button>

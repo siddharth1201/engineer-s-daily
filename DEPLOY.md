@@ -1,90 +1,128 @@
-# Deployment Handoff
+# Deployment guide
 
-Use this prompt in a new Claude Code session to complete deployment:
+Current architecture: **Cloudflare Worker + D1 + Astro on Pages**. The older
+KV-based instructions were removed because the store is now D1 and the cron
+URLs no longer exist.
 
----
+## 1. Prerequisites
 
-## Prompt
+- A Cloudflare account (free tier is enough)
+- Wrangler logged in: `npx wrangler login`
+- Node 22+ and npm 10+
 
+All commands below run from the repo root (`D:\Projects\engineer'sday` in this
+workspace).
+
+## 2. Create and migrate D1
+
+```bash
+npx wrangler d1 create engineer-daily
 ```
-I'm deploying "Engineer Daily" — a Cloudflare Worker + React frontend monorepo.
-The project is at: c:\Projects\exploring_claude\engineer'sday
 
-Everything is built and working locally. Here's exactly what remains before it's live:
+Copy the returned `database_id` into `apps/worker/wrangler.toml` under
+`[[d1_databases]]`, replacing the placeholder
+`00000000-0000-0000-0000-000000000000`.
 
----
+Apply the schema:
 
-STEP 1 — Cloudflare login
-Run: cd apps/worker && npx wrangler login
-This opens a browser OAuth flow. Wait for it to complete.
-
----
-
-STEP 2 — Create KV namespaces
-From apps/worker, run:
-  npx wrangler kv namespace create "KV"
-  npx wrangler kv namespace create "KV" --preview
-
-Each command prints a namespace ID. Update apps/worker/wrangler.toml:
-  id = "<production-id-from-first-command>"
-  preview_id = "<preview-id-from-second-command>"
-
----
-
-STEP 3 — Deploy the Worker
-From apps/worker:
-  npx wrangler deploy
-
-Note the deployed URL printed at the end — looks like:
-  https://engineer-daily-worker.<account>.workers.dev
-
----
-
-STEP 4 — Build and deploy the frontend
-From apps/web, run the build with the worker URL set:
-  VITE_API_URL=https://engineer-daily-worker.<account>.workers.dev npm run build
-
-Then deploy to Cloudflare Pages:
-  npx wrangler pages deploy dist --project-name engineer-daily
-
----
-
-STEP 5 — Verify
-  curl https://engineer-daily-worker.<account>.workers.dev/api/concepts
-  curl https://engineer-daily-worker.<account>.workers.dev/api/daily
-
-The /api/daily will return an error until 05:30 UTC fires the first time.
-To seed it immediately run:
-  curl https://engineer-daily-worker.<account>.workers.dev/_cron/hourly
-  (wait 5 seconds)
-  curl https://engineer-daily-worker.<account>.workers.dev/_cron/daily
-
-Wait — /_cron/* routes are disabled in production (ENVIRONMENT=production).
-To seed on first deploy, temporarily change wrangler.toml ENVIRONMENT to "development",
-deploy, seed, then change back to "production" and redeploy.
-
----
-
-KEY FILES:
-- apps/worker/wrangler.toml — KV namespace IDs go here (Step 2)
-- apps/worker/src/index.ts — API router, all endpoints
-- apps/worker/src/knowledge/loader.ts — imports companies/concepts/questions as bundled JSON (no KV seeding needed for knowledge base)
-- apps/web/src/lib/api.ts — uses VITE_API_URL env var for production API base URL
-- apps/web/vite.config.ts — proxies /api to localhost:8788 in dev
-- data/companies.json, data/concepts.json, data/questions.json — knowledge base (bundled at build time)
-
-ARCHITECTURE:
-- Hourly cron (0 * * * *): fetches all RSS feeds, writes to KV with 2h TTL
-- Daily cron (30 5 * * *): scores/deduplicates articles, locks daily picks in KV
-- Knowledge base (companies, concepts, questions) is bundled into the worker binary — no seeding needed
-- Frontend uses localStorage for user progress (streak, bookmarks, read history) — no auth
-
-COMPLETED FIXES (already in the code):
-- KV namespace IDs are still dummy values (00000000000000000000000000000001) — fix in Step 2
-- VITE_API_URL already wired into api.ts
-- wrangler.toml already set to ENVIRONMENT=production
-- Vite proxy already pointed to correct port 8788
-- Knowledge base already bundled into worker (no manual kv seeding required)
-
-Please complete Steps 1-5 in order and verify the frontend loads correctly at the Pages URL.
+```bash
+npm run db:migrate:remote
 ```
+
+Local equivalent (uses `.wrangler/state/v3/d1`):
+
+```bash
+npm run db:migrate:local
+```
+
+## 3. Configure secrets
+
+Set these with `npx wrangler secret put NAME` (or put them in `.dev.vars` for
+local work):
+
+| Secret | Purpose |
+|---|---|
+| `ADMIN_TOKEN` | Protects `/api/admin/*`. Strongly recommended in production. |
+| `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` | Optional; enables AI editorial and company profiles. Without these the deterministic fallback is used. |
+
+`ENVIRONMENT` is already `production` in `wrangler.toml`. In production the
+daily edition stops at a draft until a human approves it. Set
+`AUTO_PUBLISH=true` only if you intentionally want automatic publishing.
+
+## 4. Seed Git content
+
+Build the generated artifacts and upsert them into D1:
+
+```bash
+npm run content:build
+curl -X POST https://<worker>/api/admin/seed \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+```
+
+`seed` upserts sources, companies, concepts, questions, lessons, paths, their
+join tables, and the search index. It is safe to re-run.
+
+## 5. Deploy
+
+```bash
+npm run deploy
+```
+
+This runs `content:build`, deploys the worker, then deploys the web build to
+Pages. The first `wrangler pages deploy` creates the Pages project.
+
+## 6. Verify
+
+```bash
+curl https://<worker>/api/content/meta
+curl https://<worker>/api/concepts
+curl https://<worker>/api/editions/latest
+```
+
+A fresh deployment has no published edition until the 05:30 UTC curation cron
+runs **and** the draft is approved (`AUTO_PUBLISH=true` skips approval). To
+create one immediately:
+
+```bash
+curl -X POST https://<worker>/api/admin/ingest \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+curl -X POST https://<worker>/api/admin/editions/$(date -u +%F)/compose \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+curl -X POST https://<worker>/api/admin/editions/$(date -u +%F)/publish \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+```
+
+## Cron schedule
+
+From `apps/worker/wrangler.toml`:
+
+| Cron | Work |
+|---|---|
+| `*/15 * * * *` | Fetch due sources; check external curriculum backlog (AI writes at most one concept/question/lesson per day) |
+| `0 * * * *` | Wider ingestion + curriculum sync |
+| `0 */6 * * *` | Widest ingestion + curriculum sync |
+| `30 5 * * *` | Compose draft edition + AI enrichment |
+| `0 6 * * *` | Link news to lessons, flag stale lessons, generate one company profile |
+
+There are **no** `/_cron/hourly` or `/_cron/daily` HTTP endpoints. Use the
+admin POST endpoints above. In local development, Wrangler exposes
+`GET /cdn-cgi/handler/scheduled` to fire a cron event manually.
+
+## Key files
+
+- `apps/worker/wrangler.toml` — bindings, crons, vars
+- `apps/worker/migrations/` — D1 schema
+- `apps/worker/src/scheduler.ts` — cron dispatch
+- `apps/worker/src/content/seed.ts` — Git content → D1
+- `apps/worker/src/content/continuous.ts` — external curriculum sync + company of the day
+- `apps/web/astro.config.mjs` — web adapter and dev proxy
+- `content/` — Git-backed source of truth
+- `packages/content/generated/` — build artifacts imported by the worker
+
+## Troubleshooting
+
+- **Empty `/api/concepts`:** seeding was not run. Run `POST /api/admin/seed`.
+- **Empty `/api/editions/latest`:** curation has not run, or the edition is still a draft awaiting approval.
+- **401 on admin routes:** `ADMIN_TOKEN` is set in production and the request is missing the bearer token.
+- **Curriculum sync adds nothing:** `content_sync_files` rows have all been processed. New files appear when the upstream repos change, or add another source group in `content/curriculum-sources.yaml`.
+- **Web cannot reach the API:** confirm `SITE_URL` and that the Worker is deployed; locally, the Astro dev proxy targets port 8788.

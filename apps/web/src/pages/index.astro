@@ -1,0 +1,516 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Story from "../components/Story.astro";
+import EmptyState from "../components/EmptyState.astro";
+import FollowButton from "../components/FollowButton.astro";
+import {
+  formatDate,
+  getCompany,
+  getConcept,
+  getLatestEdition,
+  getNews,
+  getQuestion,
+  relativeTime,
+} from "../lib/api";
+import { DOMAIN_LABELS, DOMAIN_TONES, parseJsonArray, type EditionItem } from "../lib/types";
+
+const edition = await getLatestEdition();
+const fallbackNews = edition ? { articles: [], total: 0 } : await getNews({ limit: 12 });
+
+const aiItems = (edition?.items ?? []).filter((item) => item.section_key === "ai");
+const engineeringItems = (edition?.items ?? []).filter((item) => item.section_key === "engineering");
+
+const [company, concept, question] = edition
+  ? await Promise.all([
+      edition.company_id ? getCompany(edition.company_id) : Promise.resolve(null),
+      edition.concept_id ? getConcept(edition.concept_id) : Promise.resolve(null),
+      edition.question_id ? getQuestion(edition.question_id) : Promise.resolve(null),
+    ])
+  : [null, null, null];
+
+const allDomains = new Set<string>();
+for (const item of edition?.items ?? []) {
+  for (const domain of parseJsonArray(item.domains_json)) allDomains.add(domain);
+}
+
+const lead = aiItems[0];
+const topHeadline = lead?.headline ?? fallbackNews.articles[0]?.title ?? "The daily brief for engineers";
+const publishedDate = edition?.date ?? new Date().toISOString().slice(0, 10);
+
+function bySection(items: EditionItem[], section: string) {
+  return items.filter((item) => item.section_key === section).sort((a, b) => a.position - b.position);
+}
+
+const engineering = bySection(engineeringItems, "engineering");
+
+// Client-side personalisation payload: only what the "For you" band needs.
+const DOMAIN_PRIORITY = [
+  "products",
+  "models",
+  "research",
+  "coding",
+  "agents",
+  "infrastructure",
+  "content",
+  "enterprise",
+  "safety",
+  "policy",
+  "open-source",
+  "consumer",
+];
+const primaryDomain = (domainList: string[]) =>
+  DOMAIN_PRIORITY.find((domain) => domainList.includes(domain)) ?? domainList[0] ?? "";
+
+const forYouPayload = {
+  items: (edition?.items ?? []).map((item) => ({
+    id: item.article_id ?? item.id,
+    headline: item.headline,
+    summary: item.summary,
+    url: item.url,
+    source: item.source_name,
+    sourceId: item.source_id ?? "",
+    companySlug: item.company_slug ?? "",
+    domains: parseJsonArray(item.domains_json),
+    primaryDomain: primaryDomain(parseJsonArray(item.domains_json)),
+    section: item.section_key,
+    publishedAt: item.published_at,
+  })),
+  domains: [...allDomains],
+};
+---
+
+<BaseLayout
+  title={`Engineer Daily — ${formatDate(publishedDate)}`}
+  description={`Today's edition: ${aiItems.length} AI stories and ${engineering.length} engineering reads, with a company, concept, and interview question to go deeper.`}
+  section="today"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Daily edition</span>
+      <span class="mono muted">{formatDate(publishedDate)}</span>
+      {edition?.status === "draft" && <span class="tag accent">Draft — under review</span>}
+      <span class="tag neutral">{allDomains.size} domains covered</span>
+    </div>
+    <h1>Today in AI &amp; systems</h1>
+    <p class="lede">
+      {aiItems.length > 0
+        ? `${aiItems.length} AI ${aiItems.length === 1 ? "story" : "stories"} and ${engineering.length} engineering ${engineering.length === 1 ? "read" : "reads"}, chosen for consequence rather than volume. The lead: ${topHeadline}.`
+        : "The next edition is being assembled. In the meantime, here is the latest signal from the source registry."}
+    </p>
+    {edition && (
+      <div class="stats-strip">
+        <div><strong>{aiItems.length}</strong><span>AI stories</span></div>
+        <div><strong>{engineering.length}</strong><span>Engineering</span></div>
+        <div><strong>{allDomains.size}</strong><span>Domains</span></div>
+        <div><strong>{new Set((edition.items ?? []).map((item) => item.source_name)).size}</strong><span>Sources</span></div>
+      </div>
+    )}
+  </header>
+
+  <section class="daily-path" aria-labelledby="daily-path-title">
+    <div class="section-head">
+      <h2 id="daily-path-title">Your daily path</h2>
+      <a class="more" href="/personalize">Make it yours →</a>
+    </div>
+    <div class="path-grid">
+      {company && (
+        <article class="path-card" data-tone="blue">
+          <p class="kicker">Company of the day</p>
+          <h3><a href={`/companies/${company.id}`}>{company.name}</a></h3>
+          <p class="path-copy muted">{company.tagline}</p>
+          <div class="path-actions">
+            <FollowButton kind="companies" id={company.id} name={company.name} size="sm" compact tone="blue" />
+            <a class="path-link mono" href={`/companies/${company.id}`}>Profile →</a>
+          </div>
+        </article>
+      )}
+
+      {concept && (
+        <article class="path-card" data-tone="green">
+          <p class="kicker">Concept of the day</p>
+          <h3><a href={`/concepts/${concept.id}`}>{concept.name}</a></h3>
+          <p class="path-copy muted">{concept.simpleExplanation}</p>
+          <div class="path-actions">
+            <FollowButton kind="concepts" id={concept.id} name={concept.name} size="sm" compact tone="green" />
+            <a class="path-link mono" href={`/concepts/${concept.id}`}>Explain →</a>
+          </div>
+        </article>
+      )}
+
+      {question && (
+        <article class="path-card" data-tone="rose">
+          <p class="kicker">Interview question</p>
+          <h3><a href="/practice">{question.question}</a></h3>
+          <div class="tag-row" style="margin: 10px 0 0;">
+            <span class="tag" data-tone="rose">{question.type}</span>
+            <span class="tag">{question.difficulty}</span>
+          </div>
+          <div class="path-actions">
+            <a class="path-link mono" href="/practice">Practice →</a>
+          </div>
+        </article>
+      )}
+
+      <article class="path-card path-streak" data-tone="rust">
+        <p class="kicker">Your streak</p>
+        <p class="path-streak">
+          <strong data-path-streak>0</strong>
+          <span>days in a row</span>
+        </p>
+        <p class="path-copy muted">Read one story a day to keep it alive.</p>
+        <div class="path-actions">
+          <a class="path-link mono" href="/saved">Your library →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="foryou" id="for-you" hidden aria-live="polite" data-tone="rust">
+    <div class="section-head">
+      <h2 id="for-you-title">For you</h2>
+      <a class="more" href="/personalize">Tune your interests →</a>
+    </div>
+    <div id="for-you-body"></div>
+  </section>
+
+  <script type="application/json" id="for-you-data" set:html={JSON.stringify(forYouPayload)} />
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div>
+      {edition ? (
+        <>
+          <div class="section-head" data-tone="violet">
+            <h2>Today in AI</h2>
+            <a class="more" href="/news?category=ai">All AI coverage →</a>
+          </div>
+          {aiItems.length > 0 ? (
+            aiItems
+              .sort((a, b) => a.position - b.position)
+              .map((item, index) => <Story item={item} lead={index === 0} />)
+          ) : (
+            <EmptyState title="No AI stories selected" body="The curator found too little fresh signal for this section." />
+          )}
+
+          <div class="section-head" data-tone="teal">
+            <h2>Engineering &amp; systems</h2>
+            <a class="more" href="/news?category=engineering">All engineering →</a>
+          </div>
+          {engineering.length > 0 ? (
+            engineering.map((item) => <Story item={item} />)
+          ) : (
+            <EmptyState
+              title="No engineering reads today"
+              body="Quiet day for systems writing. Browse the archive for earlier editions."
+              actionHref="/archive"
+              actionLabel="Open the archive"
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <div class="section-head" data-tone="slate">
+            <h2>Latest signal</h2>
+            <a class="more" href="/news">Full feed →</a>
+          </div>
+          {fallbackNews.articles.length > 0 ? (
+            <div class="grid-2">
+              {fallbackNews.articles.map((article) => (
+                <a
+                  class="card card-link"
+                  data-tone={DOMAIN_TONES[article.domains[0] ?? ""] ?? "slate"}
+                  href={article.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <div class="tag-row" style="margin-bottom: 10px;">
+                    {article.domains.slice(0, 2).map((domain) => (
+                      <span class="tag" data-tone={DOMAIN_TONES[domain] ?? "slate"}>{DOMAIN_LABELS[domain] ?? domain}</span>
+                    ))}
+                    <span class:list={["tag", `impact-${article.impact}`]}>{article.impact}</span>
+                  </div>
+                  <h3>{article.title}</h3>
+                  <p class="muted" style="font-size: 14px;">{article.summary || "Open the source for the full story."}</p>
+                  <div class="story-meta">
+                    <span>{article.source.name}</span>
+                    <span>{relativeTime(article.publishedAt)}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="The first edition is on its way"
+              body="Ingestion is running. Seed the database and compose an edition to see it here."
+            />
+          )}
+        </>
+      )}
+    </div>
+
+    <aside class="side-stack">
+      <div class="card" data-tone="rust">
+        <p class="kicker">Your library</p>
+        <div class="path-stats">
+          <div><strong data-side-streak>0</strong><span>day streak</span></div>
+          <div><strong data-side-saved>0</strong><span>saved</span></div>
+        </div>
+        <a class="button secondary" href="/saved">Open saved stories</a>
+      </div>
+
+      <div class="card flat" data-tone="slate">
+        <p class="kicker neutral">Keep going</p>
+        <div class="tag-row">
+          <a class="tag" href="/learn">Lessons</a>
+          <a class="tag" href="/practice">Practice</a>
+          <a class="tag" href="/repos">Repos</a>
+          <a class="tag" href="/archive">Archive</a>
+        </div>
+      </div>
+
+      <div class="card flat" data-tone="slate">
+        <p class="kicker neutral">About this edition</p>
+        <p style="font-size: 13.5px;" class="muted">
+          Built from a Git-backed source registry, deduplicated by URL and headline similarity, and ranked by source
+          trust, freshness, and impact. Every item links to the original.
+        </p>
+        <a class="mono" href="/about">How the edition is made →</a>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    import { computeStreak, getState, subscribe } from "../lib/progress";
+    import { DOMAIN_LABELS, DOMAIN_TONES, toneForDomain } from "../lib/types";
+
+    const pathStreak = document.querySelector("[data-path-streak]");
+    const sideStreak = document.querySelector("[data-side-streak]");
+    const sideSaved = document.querySelector("[data-side-saved]");
+
+    const syncStats = () => {
+      const state = getState();
+      const days = computeStreak(state.dayKeys);
+      if (pathStreak) pathStreak.textContent = String(days);
+      if (sideStreak) sideStreak.textContent = String(days);
+      if (sideSaved) sideSaved.textContent = String(state.saved.length);
+    };
+    syncStats();
+    subscribe(syncStats);
+
+    const dataElement = document.getElementById("for-you-data");
+    const section = document.getElementById("for-you");
+    const body = document.getElementById("for-you-body");
+    const title = document.getElementById("for-you-title");
+    if (dataElement && section && body && title) {
+      interface ForYouItem {
+        id: string;
+        headline: string;
+        url: string;
+        source: string;
+        sourceId?: string;
+        summary?: string;
+        companySlug?: string;
+        domains?: string[];
+        primaryDomain?: string;
+        section?: string;
+        publishedAt: string;
+      }
+      interface RankedEntry {
+        item: ForYouItem;
+        score: number;
+        reason: string;
+      }
+
+      const parsed = JSON.parse(dataElement.textContent || "{}") as {
+        items?: ForYouItem[];
+        domains?: string[];
+      };
+      const items: ForYouItem[] = Array.isArray(parsed.items) ? parsed.items : [];
+      const domains: string[] = Array.isArray(parsed.domains) ? parsed.domains : [];
+      const domainLabel = (key: string) => DOMAIN_LABELS[key] ?? key;
+
+      function element<K extends keyof HTMLElementTagNameMap>(
+        tag: K,
+        className?: string,
+        text?: string,
+      ): HTMLElementTagNameMap[K] {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text) node.textContent = text;
+        return node;
+      }
+
+      const ago = (iso: string) => {
+        const hours = Math.max(0, (Date.now() - new Date(iso).getTime()) / 3_600_000);
+        if (hours < 1) return "just now";
+        if (hours < 24) return `${Math.round(hours)}h ago`;
+        const days = Math.round(hours / 24);
+        return days === 1 ? "yesterday" : `${days}d ago`;
+      };
+
+      const saveButton = (item: ForYouItem) => {
+        const button = element("button", "save-button compact");
+        button.type = "button";
+        button.setAttribute("data-save-id", item.id);
+        button.setAttribute("data-save-title", item.headline);
+        button.setAttribute("data-save-url", item.url);
+        button.setAttribute("data-save-source", item.source);
+        button.setAttribute("data-save-summary", (item.summary || "").slice(0, 400));
+        button.setAttribute("data-save-company", item.companySlug || "");
+        button.setAttribute("data-save-domains", (item.domains || []).join(","));
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", `Save ${item.headline}`);
+        button.innerHTML =
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3.75h12a1.25 1.25 0 0 1 1.25 1.25v16L12 16.6 4.75 21V5A1.25 1.25 0 0 1 6 3.75Z"/></svg>';
+        button.appendChild(element("span", "save-label", "Save"));
+        return button;
+      };
+
+      const storyCard = (entry: RankedEntry) => {
+        const card = element("article", "foryou-card");
+        card.dataset.tone = toneForDomain(entry.item.primaryDomain);
+        card.appendChild(
+          element(
+            "p",
+            "kicker",
+            entry.reason || (entry.item.section === "engineering" ? "Engineering" : "AI"),
+          ),
+        );
+
+        const heading = element("h3");
+        const link = element("a", "", entry.item.headline);
+        link.href = `/story/${entry.item.id}`;
+        link.setAttribute("data-read-id", entry.item.id);
+        link.setAttribute("data-read-title", entry.item.headline);
+        link.setAttribute("data-read-source", entry.item.source);
+        heading.appendChild(link);
+        card.appendChild(heading);
+
+        if (entry.item.summary) {
+          card.appendChild(element("p", "foryou-summary muted", entry.item.summary.slice(0, 180)));
+        }
+
+        const meta = element("div", "story-meta");
+        if (entry.item.primaryDomain) {
+          const tag = element("span", "tag", domainLabel(entry.item.primaryDomain));
+          tag.dataset.tone = toneForDomain(entry.item.primaryDomain);
+          meta.appendChild(tag);
+        }
+        meta.appendChild(element("span", "", entry.item.source));
+        meta.appendChild(element("span", "", ago(entry.item.publishedAt)));
+        meta.appendChild(saveButton(entry.item));
+        card.appendChild(meta);
+        return card;
+      };
+
+      const followChip = (domain: string) => {
+        const button = element("button", "follow-button follow-sm");
+        button.dataset.tone = DOMAIN_TONES[domain] ?? "slate";
+        button.type = "button";
+        button.setAttribute("data-follow-kind", "domains");
+        button.setAttribute("data-follow-id", domain);
+        button.setAttribute("data-follow-name", domainLabel(domain));
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", `Follow ${domainLabel(domain)}`);
+        button.appendChild(element("span", "follow-icon", "+"));
+        button.appendChild(element("span", "follow-name", domainLabel(domain)));
+        return button;
+      };
+
+      const renderEmptyState = () => {
+        title.textContent = "Make it yours";
+        const wrap = element("div", "onboard");
+        wrap.appendChild(
+          element(
+            "p",
+            "onboard-copy",
+            "This space is yours. Follow a couple of topics and it will surface the day's stories you actually care about — product launches, systems deep-dives, whatever you pick.",
+          ),
+        );
+        const chips = element("div", "tag-row onboard-chips");
+        for (const domain of domains.slice(0, 8)) chips.appendChild(followChip(domain));
+        wrap.appendChild(chips);
+        const links = element("p", "onboard-links mono");
+        const companies = element("a", "", "Follow companies");
+        companies.href = "/personalize";
+        const saved = element("a", "", "See what you saved");
+        saved.href = "/saved";
+        links.appendChild(companies);
+        links.appendChild(document.createTextNode(" · "));
+        links.appendChild(saved);
+        wrap.appendChild(links);
+        body.replaceChildren(wrap);
+        section.hidden = false;
+      };
+
+      const render = () => {
+        const state = getState();
+        const hasInterests =
+          state.follows.companies.length > 0 ||
+          state.follows.domains.length > 0 ||
+          state.follows.sources.length > 0;
+
+        if (!hasInterests) {
+          renderEmptyState();
+          return;
+        }
+
+        const ranked = items
+          .map((item) => {
+            let score = 0;
+            const reasons: string[] = [];
+            if (item.companySlug && state.follows.companies.includes(item.companySlug)) {
+              score += 6;
+              reasons.push(`You follow ${item.source}`);
+            }
+            const matched = (item.domains || []).filter((domain) =>
+              state.follows.domains.includes(domain),
+            );
+            if (matched.length > 0) {
+              const primary = item.primaryDomain;
+              score += primary && matched.includes(primary) ? 4 : 1;
+              reasons.push(`You follow ${matched.slice(0, 2).map(domainLabel).join(" & ")}`);
+            }
+            if (item.sourceId && state.follows.sources.includes(item.sourceId)) {
+              score += 4;
+              reasons.push(`You follow ${item.source}`);
+            }
+            return { item, score, reason: reasons[0] ?? "" };
+          })
+          .filter((entry) => entry.score > 0 && !state.readIds.includes(entry.item.id))
+          .sort((a, b) => b.score - a.score || b.item.publishedAt.localeCompare(a.item.publishedAt))
+          .slice(0, 3);
+
+        if (ranked.length === 0) {
+          title.textContent = "For you";
+          const wrap = element("div", "onboard");
+          wrap.appendChild(
+            element(
+              "p",
+              "onboard-copy",
+              items.length === 0
+                ? "No edition yet today. Your interests are saved for the next one."
+                : "You're caught up on today's stories from your interests. The full edition is below.",
+            ),
+          );
+          const links = element("p", "onboard-links mono");
+          const tune = element("a", "", "Add more interests →");
+          tune.href = "/personalize";
+          links.appendChild(tune);
+          wrap.appendChild(links);
+          body.replaceChildren(wrap);
+          section.hidden = false;
+          return;
+        }
+
+        title.textContent = "For you";
+        const grid = element("div", "foryou-grid");
+        for (const entry of ranked) grid.appendChild(storyCard(entry));
+        body.replaceChildren(grid);
+        section.hidden = false;
+      };
+
+      render();
+      subscribe(render);
+    }
+  </script>
+</BaseLayout>

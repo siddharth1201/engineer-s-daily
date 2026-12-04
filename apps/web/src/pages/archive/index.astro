@@ -1,0 +1,72 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import { formatDate, getEditions } from "../../lib/api";
+
+const { editions, total } = await getEditions(120);
+
+const byMonth = new Map<string, typeof editions>();
+for (const edition of editions) {
+  const key = edition.date.slice(0, 7);
+  const list = byMonth.get(key) ?? [];
+  list.push(edition);
+  byMonth.set(key, list);
+}
+const months = [...byMonth.entries()];
+
+function monthLabel(key: string): string {
+  const date = new Date(`${key}-01T00:00:00Z`);
+  return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+}
+---
+
+<BaseLayout
+  title="Archive — Engineer Daily"
+  description="Every published edition of Engineer Daily, newest first."
+  section="archive"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Archive</span>
+      <span class="mono muted">{total} published editions</span>
+    </div>
+    <h1>Every day, on the record</h1>
+    <p class="lede">
+      Editions are immutable once published. Re-read what mattered on a given day, and see how the story developed
+      across the archive.
+    </p>
+  </header>
+
+  {editions.length === 0 ? (
+    <div style="margin-top: 30px;">
+      <EmptyState
+        title="No editions published yet"
+        body="Compose and publish the first edition from the admin API."
+        actionHref="/"
+        actionLabel="Back to today"
+      />
+    </div>
+  ) : (
+    <div style="margin-top: 12px;">
+      {months.map(([month, list]) => (
+        <section>
+          <div class="section-head">
+            <h2>{monthLabel(month)}</h2>
+            <span class="mono muted">{list.length} editions</span>
+          </div>
+          <div class="grid-3">
+            {list.map((edition) => (
+              <a class="card card-link" data-tone="stone" href={`/edition/${edition.date}`}>
+                <p class="kicker neutral" style="margin-bottom: 8px;">{edition.date}</p>
+                <h3>{formatDate(edition.date)}</h3>
+                <p class="muted" style="font-size: 13.5px; margin-top: 8px;">
+                  Open the edition →
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )}
+</BaseLayout>

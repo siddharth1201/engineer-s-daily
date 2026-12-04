@@ -1,11 +1,18 @@
 {
   "name": "engineer-daily",
   "private": true,
-  "workspaces": ["apps/*"],
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev": "concurrently \"npm run dev -w apps/worker\" \"npm run dev -w apps/web\"",
-    "build": "npm run build -w apps/worker && npm run build -w apps/web",
-    "deploy": "npm run deploy -w apps/worker && npm run deploy -w apps/web",
+    "dev": "concurrently \"npm run dev -w @engineer-daily/worker\" \"npm run dev -w @engineer-daily/web\"",
+    "build": "npm run content:build && npm run build -w @engineer-daily/worker && npm run build -w @engineer-daily/web",
+    "deploy": "npm run content:build && npm run deploy -w @engineer-daily/worker && npm run deploy -w @engineer-daily/web",
+    "content:validate": "npm run validate -w @engineer-daily/content",
+    "content:build": "npm run build -w @engineer-daily/content",
+    "test": "npm run test -w @engineer-daily/content && npm run test -w @engineer-daily/worker",
+    "typecheck": "npm run typecheck -w @engineer-daily/content && npm run typecheck -w @engineer-daily/worker && npm run typecheck -w @engineer-daily/web",
+    "db:migrate:local": "npm run db:migrate:local -w @engineer-daily/worker",
+    "db:migrate:remote": "npm run db:migrate:remote -w @engineer-daily/worker",
     "next-concepts": "cd scripts && npm run next-concepts"
   },
   "devDependencies": {

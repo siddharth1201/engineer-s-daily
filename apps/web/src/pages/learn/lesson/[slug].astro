@@ -1,0 +1,93 @@
+---
+import { marked } from "marked";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { getLesson, relativeTime } from "../../../lib/api";
+
+const slug = Astro.params.slug ?? "";
+const lesson = await getLesson(slug);
+
+if (!lesson) {
+  return Astro.redirect("/learn");
+}
+
+const bodyHtml = await marked.parse(lesson.bodyMd ?? "", { gfm: true, breaks: false });
+---
+
+<BaseLayout title={`${lesson.title} — Engineer Daily`} description={lesson.objectives[0] ?? lesson.title} section="learn">
+  <header class="masthead">
+    <div class="masthead-meta">
+      <a class="kicker" style="margin: 0;" href={lesson.path ? `/learn/${lesson.path.slug}` : "/learn"}>
+        ← {lesson.path?.title ?? "Learning paths"}
+      </a>
+      <span class="mono muted">{lesson.estimatedMinutes} min</span>
+      <span class="mono muted">{lesson.level}</span>
+      {lesson.lastReviewedAt && <span class="mono muted">Reviewed {lesson.lastReviewedAt}</span>}
+    </div>
+    <h1>{lesson.title}</h1>
+    <p class="lede">{lesson.objectives[0]}</p>
+  </header>
+
+  <div class="two-col" style="margin-top: 8px;">
+    <div class="prose" set:html={bodyHtml} />
+
+    <aside class="side-stack">
+      <div class="card" data-tone="sky">
+        <p class="kicker">By the end</p>
+        <ul style="padding-left: 1.1em; margin: 0; font-size: 14px;">
+          {lesson.objectives.map((objective) => <li style="margin-bottom: 8px;">{objective}</li>)}
+        </ul>
+      </div>
+
+      {lesson.concepts.length > 0 && (
+        <div class="card" data-tone="green">
+          <p class="kicker">Concepts</p>
+          <div class="tag-row">
+            {lesson.concepts.map((concept) => (
+              <a class="tag" data-tone="green" href={`/concepts/${concept}`}>{concept}</a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {lesson.sources.length > 0 && (
+        <div class="card" data-tone="slate">
+          <p class="kicker">Sources</p>
+          <ul class="compact-list">
+            {lesson.sources.map((source) => (
+              <li>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                {source.publisher && <span class="meta">{source.publisher}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {(lesson.inTheNews ?? []).length > 0 && (
+        <div class="card" data-tone="violet">
+          <p class="kicker">In the news</p>
+          <ul class="compact-list">
+            {(lesson.inTheNews ?? []).map((article) => (
+              <li>
+                <a href={article.url} target="_blank" rel="noopener noreferrer">{article.title}</a>
+                <span class="meta">{article.sourceName} · {relativeTime(article.publishedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="card flat" data-tone="slate">
+        <p class="kicker neutral">Version</p>
+        <p class="muted" style="font-size: 14px;">
+          v{lesson.version} · {lesson.status}{lesson.reviewedBy ? ` · reviewed by ${lesson.reviewedBy}` : ""}
+        </p>
+        {lesson.tags.length > 0 && (
+          <div class="tag-row">
+            {lesson.tags.map((tag) => <span class="tag">{tag}</span>)}
+          </div>
+        )}
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

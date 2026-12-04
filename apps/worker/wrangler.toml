@@ -8,15 +8,33 @@ binding = "KV"
 id = "0ea2bc1cbb594d0baa00b5dc05039a90"
 preview_id = "b03f18b10c7c41269d6a87b9593f59d0"
 
+# Replace database_id with the value from `wrangler d1 create engineer-daily`.
+# Local development works with the placeholder.
+[[d1_databases]]
+binding = "DB"
+database_name = "engineer-daily"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
 [triggers]
 crons = [
+  "*/15 * * * *",
   "0 * * * *",
-  "30 5 * * *"
+  "0 */6 * * *",
+  "30 5 * * *",
+  "0 6 * * *"
 ]
+
+# Workers AI binding. Uncomment after authenticating Wrangler and provisioning
+# the model you want to use. Local `wrangler dev` proxies this binding to the
+# Cloudflare API, so leaving it off keeps offline development working; the
+# editorial pipeline then falls back to the rule-based draft.
+# [ai]
+# binding = "AI"
 
 [vars]
 ENVIRONMENT = "production"
+SITE_URL = "https://engineerdaily.app"
 
 [dev]
 port = 8788
-

@@ -1,0 +1,193 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Saved — Engineer Daily"
+  description="Your saved stories, reading history, and streak. Stored in this browser."
+  section="saved"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Your library</span>
+      <span class="mono muted">Stored in this browser</span>
+    </div>
+    <h1>Saved &amp; streak</h1>
+    <p class="lede">
+      Keep the stories worth coming back to, and watch the days you showed up add up. No account needed —
+      this stays on your device.
+    </p>
+    <div class="stats-strip" id="saved-stats" hidden>
+      <div><strong data-stat="streak">0</strong><span>day streak</span></div>
+      <div><strong data-stat="saved">0</strong><span>saved</span></div>
+      <div><strong data-stat="read">0</strong><span>stories read</span></div>
+      <div><strong data-stat="days">0</strong><span>days active</span></div>
+    </div>
+  </header>
+
+  <div class="section-head">
+    <h2>Saved stories</h2>
+    <a class="more" href="/news">Browse the feed →</a>
+  </div>
+  <div id="saved-list" class="grid-2"></div>
+  <div class="empty" id="saved-empty" hidden>
+    <h3>Nothing saved yet</h3>
+    <p>Tap <strong>Save</strong> on any story and it lands here. Start with today's edition.</p>
+    <a class="button secondary" href="/">Open today's edition</a>
+  </div>
+
+  <div class="section-head" style="margin-top: 36px;">
+    <h2>Recently read</h2>
+    <a class="more" href="/personalize">Tune interests →</a>
+  </div>
+  <ol class="read-list" id="read-list"></ol>
+  <p class="muted" id="read-empty" style="font-size: 14px;" hidden>
+    Opening a story from the edition or the feed starts your history.
+  </p>
+</BaseLayout>
+
+<script>
+  import {
+    computeStreak,
+    formatSavedDate,
+    getState,
+    subscribe,
+  } from "../../lib/progress";
+  import type { ReadEntry, SavedStory } from "../../lib/progress";
+  import { DOMAIN_LABELS, DOMAIN_TONES } from "../../lib/types";
+
+  const statNodes = {
+    streak: document.querySelector('[data-stat="streak"]'),
+    saved: document.querySelector('[data-stat="saved"]'),
+    read: document.querySelector('[data-stat="read"]'),
+    days: document.querySelector('[data-stat="days"]'),
+  };
+  const stats = document.getElementById("saved-stats");
+  const list = document.getElementById("saved-list");
+  const empty = document.getElementById("saved-empty");
+  const readList = document.getElementById("read-list");
+  const readEmpty = document.getElementById("read-empty");
+
+  function element<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string,
+  ): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  const saveButton = (story: SavedStory) => {
+    const button = element("button", "save-button compact");
+    button.type = "button";
+    button.setAttribute("data-save-id", story.id);
+    button.setAttribute("data-save-title", story.title);
+    button.setAttribute("data-save-url", story.url);
+    button.setAttribute("data-save-source", story.source || "");
+    button.setAttribute("data-save-summary", (story.summary || "").slice(0, 400));
+    button.setAttribute("data-save-company", story.companySlug || "");
+    button.setAttribute("data-save-domains", (story.domains || []).join(","));
+    button.setAttribute("aria-pressed", "true");
+    button.setAttribute("aria-label", `Remove ${story.title} from saved`);
+    button.innerHTML =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3.75h12a1.25 1.25 0 0 1 1.25 1.25v16L12 16.6 4.75 21V5A1.25 1.25 0 0 1 6 3.75Z"/></svg>';
+    button.appendChild(element("span", "save-label", "Saved"));
+    return button;
+  };
+
+  const savedCard = (story: SavedStory) => {
+    const card = element("article", "card");
+    const domains = Array.isArray(story.domains) ? story.domains : [];
+    card.dataset.tone = DOMAIN_TONES[domains[0] ?? ""] ?? "rust";
+
+    const kicker = element(
+      "p",
+      "kicker neutral",
+      story.savedAt ? `Saved ${formatSavedDate(story.savedAt)}` : "Saved",
+    );
+    if (story.source) {
+      const source = element("span", "", story.source);
+      kicker.appendChild(document.createTextNode(" · "));
+      kicker.appendChild(source);
+    }
+    card.appendChild(kicker);
+
+    const tagRow = element("div", "tag-row");
+    tagRow.style.marginBottom = "10px";
+    const savedTag = element("span", "tag", "Saved");
+    savedTag.dataset.tone = "rust";
+    tagRow.appendChild(savedTag);
+    for (const domain of domains.slice(0, 2)) {
+      const tag = element("span", "tag", DOMAIN_LABELS[domain] ?? domain);
+      tag.dataset.tone = DOMAIN_TONES[domain] ?? "slate";
+      tagRow.appendChild(tag);
+    }
+    card.appendChild(tagRow);
+
+    const heading = element("h3");
+    const link = element("a", "", story.title);
+    link.href = `/story/${story.id}`;
+    link.setAttribute("data-read-id", story.id);
+    link.setAttribute("data-read-title", story.title);
+    link.setAttribute("data-read-source", story.source || "");
+    heading.appendChild(link);
+    card.appendChild(heading);
+
+    if (story.summary) {
+      card.appendChild(element("p", "muted", story.summary.slice(0, 220)));
+    }
+
+    const meta = element("div", "story-meta");
+    meta.appendChild(saveButton(story));
+    card.appendChild(meta);
+    return card;
+  };
+
+  const readRow = (entry: ReadEntry) => {
+    const row = element("li", "read-row");
+    const link = element("a", "", entry.title || entry.url);
+    link.href = entry.id ? `/story/${entry.id}` : entry.url;
+    row.appendChild(link);
+    const meta = element("span", "read-meta mono");
+    meta.textContent = `${entry.source || "source"} · ${formatSavedDate(entry.at)}`;
+    row.appendChild(meta);
+    return row;
+  };
+
+  const render = () => {
+    const state = getState();
+    const days = computeStreak(state.dayKeys);
+
+    if (stats) stats.hidden = state.saved.length === 0 && state.readLog.length === 0;
+    if (statNodes.streak) statNodes.streak.textContent = String(days);
+    if (statNodes.saved) statNodes.saved.textContent = String(state.saved.length);
+    if (statNodes.read) statNodes.read.textContent = String(state.readIds.length);
+    if (statNodes.days) statNodes.days.textContent = String(state.dayKeys.length);
+
+    const saved = [...state.saved].reverse();
+    if (list) {
+      list.replaceChildren(...saved.map(savedCard));
+      list.hidden = saved.length === 0;
+    }
+    if (empty) empty.hidden = saved.length > 0;
+
+    const seen = new Set<string>();
+    const recent: ReadEntry[] = [];
+    for (let index = state.readLog.length - 1; index >= 0 && recent.length < 12; index -= 1) {
+      const entry = state.readLog[index];
+      if (!entry || seen.has(entry.id)) continue;
+      seen.add(entry.id);
+      recent.push(entry);
+    }
+    if (readList) {
+      readList.replaceChildren(...recent.map(readRow));
+      readList.hidden = recent.length === 0;
+    }
+    if (readEmpty) readEmpty.hidden = recent.length > 0;
+  };
+
+  render();
+  subscribe(render);
+</script>
