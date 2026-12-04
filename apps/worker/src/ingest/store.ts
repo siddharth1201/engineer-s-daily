@@ -30,81 +30,44 @@ export async function getSourceById(env: Env, id: string): Promise<SourceRecord 
   return env.DB.prepare("SELECT * FROM sources WHERE id = ?").bind(id).first<SourceRecord>();
 }
 
-export async function recordFetch(
-  env: Env,
-  source: SourceRecord,
-  result: {
-    ok: boolean;
-    status: number;
-    itemsFound: number;
-    itemsNew: number;
-    durationMs: number;
-    etag?: string;
-    lastModified?: string;
-    error?: string;
-  },
-): Promise<void> {
-  const now = nowIso();
-  const status = result.ok ? "ok" : "error";
+/** Maximum items written per source so a single batch stays comfortably within
+ *  D1's per-invocation budget and query duration limits. */
+export const MAX_ITEMS_PER_SOURCE = 40;
 
-  const statements = [
-    env.DB.prepare(
-      `INSERT INTO source_fetch_log
-        (id, source_id, status, http_status, items_found, items_new, duration_ms, error, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(
-      crypto.randomUUID(),
-      source.id,
-      status,
-      result.status,
-      result.itemsFound,
-      result.itemsNew,
-      result.durationMs,
-      result.error ?? null,
-      now,
-    ),
-  ];
-
-  if (result.ok) {
-    statements.push(
-      env.DB.prepare(
-        `UPDATE sources SET
-           etag = COALESCE(?, etag),
-           last_modified = COALESCE(?, last_modified),
-           last_fetched_at = ?,
-           last_success_at = ?,
-           last_error = NULL,
-           error_count = 0,
-           updated_at = ?
-         WHERE id = ?`,
-      ).bind(result.etag ?? null, result.lastModified ?? null, now, now, now, source.id),
-    );
-  } else {
-    statements.push(
-      env.DB.prepare(
-        `UPDATE sources SET
-           last_fetched_at = ?,
-           last_error = ?,
-           error_count = error_count + 1,
-           updated_at = ?
-         WHERE id = ?`,
-      ).bind(now, result.error ?? `HTTP ${result.status}`, now, source.id),
-    );
-  }
-
-  await env.DB.batch(statements);
+export interface FetchOutcome {
+  ok: boolean;
+  status: number;
+  itemsFound: number;
+  itemsNew: number;
+  durationMs: number;
+  etag?: string;
+  lastModified?: string;
+  error?: string;
 }
 
-export async function insertArticles(
+/**
+ * Persist one source's fetch outcome in a single `DB.batch()` call.
+ *
+ * Cloudflare's free plan allows 50 D1 queries per Worker invocation, and a
+ * `batch()` counts as one query regardless of how many statements it contains.
+ * Writing the article upserts, search index rows, fetch log, and source state
+ * together keeps ingestion at exactly one query per source (plus a couple of
+ * fixed queries per run) instead of several per article.
+ */
+export async function saveSourceResult(
   env: Env,
   source: SourceRecord,
-  items: RawItem[],
+  outcome: FetchOutcome,
+  items: RawItem[] = [],
 ): Promise<number> {
-  let inserted = 0;
-  const fetchedAt = nowIso();
+  const now = nowIso();
+  const statements: D1PreparedStatement[] = [];
+  const insertPositions: number[] = [];
+  let relevantItems = 0;
 
-  for (const item of items) {
+  for (const item of items.slice(0, MAX_ITEMS_PER_SOURCE)) {
     if (!isEngineeringRelevant(source, item)) continue;
+    relevantItems++;
     const canonicalUrl = canonicalizeUrl(item.url);
     const urlHash = await sha256Hex(canonicalUrl);
     const id = urlHash.slice(0, 24);
@@ -115,17 +78,22 @@ export async function insertArticles(
     const impact = inferImpact(source, item);
     const audience = inferAudience(item);
     const words = item.summary ? item.summary.split(/\s+/).length : 0;
+    const metadata = JSON.stringify({ source: source.name, url: canonicalUrl, domains });
 
-    const result = await env.DB.prepare(
-      `INSERT OR IGNORE INTO articles
-        (id, canonical_url, url_hash, title, author, source_id, published_at,
-         fetched_at, summary, content_hash, language, word_count, read_time_minutes,
-         image_url, category, domains_json, content_types_json, modalities_json,
-         impact, lifecycle, audience_json, entities_json, impact_score,
-         status, review_status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-      .bind(
+    // `RETURNING id` yields a row only when the article was newly inserted,
+    // which lets us report an accurate `itemsNew` count from the batch result.
+    insertPositions.push(statements.length);
+    statements.push(
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO articles
+          (id, canonical_url, url_hash, title, author, source_id, published_at,
+           fetched_at, summary, content_hash, language, word_count, read_time_minutes,
+           image_url, category, domains_json, content_types_json, modalities_json,
+           impact, lifecycle, audience_json, entities_json, impact_score,
+           status, review_status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         RETURNING id`,
+      ).bind(
         id,
         canonicalUrl,
         urlHash,
@@ -133,7 +101,7 @@ export async function insertArticles(
         item.author ?? null,
         source.id,
         item.publishedAt,
-        fetchedAt,
+        now,
         item.summary,
         contentHash(item.title, item.summary),
         "en",
@@ -151,34 +119,26 @@ export async function insertArticles(
         impactScore(source, item, impact),
         "new",
         "none",
-        fetchedAt,
-        fetchedAt,
-      )
-      .run();
-
-    const metadata = JSON.stringify({ source: source.name, url: canonicalUrl, domains });
-
-    if ((result.meta.changes ?? 0) > 0) {
-      inserted++;
-      await indexArticle(env, id, item.title, item.summary, metadata, fetchedAt);
-      continue;
-    }
+        now,
+        now,
+      ),
+    );
 
     // Feeds correct headlines, summaries, and publication times after first
     // publication. Classification is refreshed too, so taxonomy changes apply
     // to the existing corpus without a full re-ingest of every source.
-    const refreshed = await env.DB.prepare(
-      `UPDATE articles
-       SET title = ?, summary = ?, author = COALESCE(?, author),
-           published_at = ?, image_url = COALESCE(?, image_url),
-           content_hash = ?, word_count = ?, read_time_minutes = ?,
-           domains_json = ?, content_types_json = ?, modalities_json = ?,
-           impact = ?, lifecycle = ?, audience_json = ?, impact_score = ?,
-           updated_at = ?
-       WHERE id = ?
-         AND (title != ? OR summary != ? OR domains_json != ? OR impact != ?)`,
-    )
-      .bind(
+    statements.push(
+      env.DB.prepare(
+        `UPDATE articles
+         SET title = ?, summary = ?, author = COALESCE(?, author),
+             published_at = ?, image_url = COALESCE(?, image_url),
+             content_hash = ?, word_count = ?, read_time_minutes = ?,
+             domains_json = ?, content_types_json = ?, modalities_json = ?,
+             impact = ?, lifecycle = ?, audience_json = ?, impact_score = ?,
+             updated_at = ?
+         WHERE id = ?
+           AND (title != ? OR summary != ? OR domains_json != ? OR impact != ?)`,
+      ).bind(
         item.title,
         item.summary,
         item.author ?? null,
@@ -194,45 +154,85 @@ export async function insertArticles(
         lifecycle ?? null,
         JSON.stringify(audience),
         impactScore(source, item, impact),
-        fetchedAt,
+        now,
         id,
         item.title,
         item.summary,
         JSON.stringify(domains),
         impact,
-      )
-      .run();
+      ),
+    );
 
-    if ((refreshed.meta.changes ?? 0) > 0) {
-      await env.DB.prepare("DELETE FROM search_fts WHERE id = ?").bind(`article:${id}`).run();
-      await indexArticle(env, id, item.title, item.summary, metadata, fetchedAt);
-    }
+    // FTS5 has no conflict resolution, so replace by deleting first. This is
+    // safe for both new and existing articles and keeps the index consistent.
+    statements.push(
+      env.DB.prepare("DELETE FROM search_fts WHERE id = ?").bind(`article:${id}`),
+      env.DB.prepare(
+        `INSERT INTO search_fts (id, type, entity_id, title, body, metadata)
+         VALUES (?, 'article', ?, ?, ?, ?)`,
+      ).bind(`article:${id}`, id, item.title, item.summary, metadata),
+      env.DB.prepare(
+        `INSERT OR REPLACE INTO search_documents
+           (id, type, entity_id, title, body, metadata_json, updated_at)
+         VALUES (?, 'article', ?, ?, ?, ?, ?)`,
+      ).bind(`article:${id}`, id, item.title, item.summary, metadata, now),
+    );
   }
 
-  return inserted;
-}
+  statements.push(
+    env.DB.prepare(
+      `INSERT INTO source_fetch_log
+        (id, source_id, status, http_status, items_found, items_new, duration_ms, error, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      crypto.randomUUID(),
+      source.id,
+      outcome.ok ? "ok" : "error",
+      outcome.status,
+      outcome.itemsFound,
+      // `itemsNew` is an approximation of newly seen items (relevant items
+      // written this run). The exact insert count is returned to the caller
+      // and aggregated into the run stats.
+      outcome.ok ? relevantItems : 0,
+      outcome.durationMs,
+      outcome.error ?? null,
+      now,
+    ),
+  );
 
-async function indexArticle(
-  env: Env,
-  id: string,
-  title: string,
-  summary: string,
-  metadata: string,
-  fetchedAt: string,
-): Promise<void> {
-  await env.DB.prepare(
-    `INSERT INTO search_fts (id, type, entity_id, title, body, metadata)
-     VALUES (?, 'article', ?, ?, ?, ?)`,
-  )
-    .bind(`article:${id}`, id, title, summary, metadata)
-    .run();
-  await env.DB.prepare(
-    `INSERT OR REPLACE INTO search_documents
-       (id, type, entity_id, title, body, metadata_json, updated_at)
-     VALUES (?, 'article', ?, ?, ?, ?, ?)`,
-  )
-    .bind(`article:${id}`, id, title, summary, metadata, fetchedAt)
-    .run();
+  if (outcome.ok) {
+    statements.push(
+      env.DB.prepare(
+        `UPDATE sources SET
+           etag = COALESCE(?, etag),
+           last_modified = COALESCE(?, last_modified),
+           last_fetched_at = ?,
+           last_success_at = ?,
+           last_error = NULL,
+           error_count = 0,
+           updated_at = ?
+         WHERE id = ?`,
+      ).bind(outcome.etag ?? null, outcome.lastModified ?? null, now, now, now, source.id),
+    );
+  } else {
+    statements.push(
+      env.DB.prepare(
+        `UPDATE sources SET
+           last_fetched_at = ?,
+           last_error = ?,
+           error_count = error_count + 1,
+           updated_at = ?
+         WHERE id = ?`,
+      ).bind(now, outcome.error ?? `HTTP ${outcome.status}`, now, source.id),
+    );
+  }
+
+  const results = await env.DB.batch(statements);
+  let inserted = 0;
+  for (const position of insertPositions) {
+    if ((results[position]?.results?.length ?? 0) > 0) inserted++;
+  }
+  return inserted;
 }
 
 export interface ArticleFilters {

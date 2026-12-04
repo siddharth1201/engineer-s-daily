@@ -19,13 +19,13 @@ async function ingestAndGrow(env: Env, limit: number): Promise<void> {
 export async function runScheduled(env: Env, cron: string): Promise<void> {
   switch (cron) {
     case "*/15 * * * *":
-      await ingestAndGrow(env, 20);
+      await ingestAndGrow(env, 8);
       return;
     case "0 * * * *":
-      await ingestAndGrow(env, 40);
+      await ingestAndGrow(env, 12);
       return;
     case "0 */6 * * *":
-      await ingestAndGrow(env, 60);
+      await ingestAndGrow(env, 16);
       return;
     case "30 5 * * *":
       await runDailyCuration(env);
@@ -39,7 +39,7 @@ export async function runScheduled(env: Env, cron: string): Promise<void> {
       }
       return;
     default:
-      await ingestAndGrow(env, 20);
+      await ingestAndGrow(env, 8);
   }
 }
 

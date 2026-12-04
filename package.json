@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently \"npm run dev -w @engineer-daily/worker\" \"npm run dev -w @engineer-daily/web\"",
     "build": "npm run content:build && npm run build -w @engineer-daily/worker && npm run build -w @engineer-daily/web",
-    "deploy": "npm run content:build && npm run deploy -w @engineer-daily/worker && npm run deploy -w @engineer-daily/web",
+    "deploy": "npm run content:build && npm run build -w @engineer-daily/web && npm run deploy -w @engineer-daily/worker && npm run deploy -w @engineer-daily/web",
     "content:validate": "npm run validate -w @engineer-daily/content",
     "content:build": "npm run build -w @engineer-daily/content",
     "test": "npm run test -w @engineer-daily/content && npm run test -w @engineer-daily/worker",

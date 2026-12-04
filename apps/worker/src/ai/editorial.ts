@@ -1,4 +1,5 @@
 import type { AiDomain, ArticleRow, Env } from "../types";
+import { extractAiText } from "./generate";
 
 export interface EditorialDraft {
   whyItMatters: string;
@@ -214,8 +215,8 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 
 async function callWorkersAi(env: Env, article: ArticleRow): Promise<ProviderOutput | null> {
   if (!env.AI) return null;
-  const model = env.EDITORIAL_MODEL ?? "@cf/meta/llama-3.1-8b-instruct";
-  const response = (await withTimeout(
+  const model = env.EDITORIAL_MODEL ?? "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+  const raw = await withTimeout(
     env.AI.run(model, {
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
@@ -224,10 +225,11 @@ async function callWorkersAi(env: Env, article: ArticleRow): Promise<ProviderOut
       max_tokens: 400,
       temperature: 0.3,
     }),
-    20_000,
-  )) as { response?: string };
-  if (!response?.response) return null;
-  return { provider: "workers-ai", model, text: response.response };
+    60_000,
+  );
+  const text = extractAiText(raw);
+  if (!text) return null;
+  return { provider: "workers-ai", model, text };
 }
 
 async function callAnthropic(env: Env, article: ArticleRow): Promise<ProviderOutput | null> {

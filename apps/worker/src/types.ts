@@ -6,6 +6,7 @@ export interface Env {
   SITE_URL: string;
   ADMIN_TOKEN?: string;
   AUTO_PUBLISH?: string;
+  INGEST_MAX_SOURCES?: string;
   EDITORIAL_PROVIDER?: "workers-ai" | "anthropic" | "openai" | "heuristic";
   EDITORIAL_MODEL?: string;
   ANTHROPIC_API_KEY?: string;

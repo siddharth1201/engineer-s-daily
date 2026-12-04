@@ -2,7 +2,7 @@ import type { FetchResult, SourceRecord } from "../types";
 import { parseBody } from "./adapters";
 
 const USER_AGENT =
-  "EngineerDailyBot/1.0 (+https://engineerdaily.app; news aggregation; contact@engineerdaily.app)";
+  "EngineerDailyBot/1.0 (+https://engineer-daily.openappworld.com; news aggregation)";
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

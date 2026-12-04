@@ -56,6 +56,12 @@ deduplicates by URL hash (`INSERT OR IGNORE`), updates changed articles, and
 appends fetch-log and run rows. Repo-sourced items are excluded from the news
 feed and surfaced at `/repos`.
 
+Each invocation is capped at 20 sources (`INGEST_MAX_SOURCES`) and writes all of
+a source's article upserts, search-index rows, fetch log, and source state in a
+single `DB.batch()`. Cloudflare's free plan allows 50 D1 queries per invocation,
+so this keeps ingestion at roughly one query per source instead of several per
+article.
+
 **Continuous curriculum content** — every ingestion run also calls
 `runCurriculumSync`. It lists files from the external repos in
 `content/curriculum-sources.yaml`, then **AI writes one original concept, one
@@ -121,26 +127,33 @@ Open `http://localhost:4321`.
 
    ```bash
    npx wrangler d1 create engineer-daily
-   npm run db:migrate:remote
+   npx wrangler d1 migrations apply DB --remote --config apps/worker/wrangler.toml
    ```
 
-3. Seed Git content into D1:
+3. Set the admin token (and any AI provider key):
 
    ```bash
-   curl -X POST https://<worker>/api/admin/seed \
+   npx wrangler secret put ADMIN_TOKEN
+   ```
+
+4. Seed Git content into D1:
+
+   ```bash
+   curl -X POST https://engineer-daily-api.openappworld.com/api/admin/seed \
      -H "Authorization: Bearer $ADMIN_TOKEN"
    ```
 
-4. Deploy:
+5. Deploy:
 
    ```bash
    npm run deploy
    ```
 
-   This runs `content:build`, deploys the worker, then deploys the web build
-   to Cloudflare Pages.
+   This runs `content:build`, builds the web app, deploys the Worker (which
+   creates the `engineer-daily-api.openappworld.com` Custom Domain), then
+   deploys the web build to the `engineer-daily` Pages project.
 
-5. Verify `GET /api/content/meta` and `GET /api/editions/latest`. Remember that
+6. Verify `GET /api/content/meta` and `GET /api/editions/latest`. Remember that
    in production the first edition is a draft until approved, unless
    `AUTO_PUBLISH=true`.
 
@@ -182,15 +195,18 @@ Worker (`apps/worker/wrangler.toml` / `.dev.vars`):
 | `EDITORIAL_MODEL` / `ANTHROPIC_MODEL` / `OPENAI_MODEL` | Model overrides |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Provider keys |
 
-The web app has no `VITE_API_URL`; it calls the Worker through the same origin
-in production and a dev proxy locally.
+The web app calls `https://engineer-daily-api.openappworld.com` in production
+and `http://127.0.0.1:8788` in development. Set `PUBLIC_API_URL` at build time
+if the API moves to another hostname.
 
 **AI usage:** generation is capped at one concept, one question, one lesson, and
-one company per day (four short calls). Workers AI's standing free allocation is
-10,000 Neurons/day; a short Llama 3.1 8B call is roughly 15 Neurons, so this uses
-under 1% of the free allowance. Anthropic and OpenAI are credit-based rather
-than permanently free, but four short calls a day cost pennies. When no provider
-is configured, a deterministic fallback fills the slots.
+one company per day (four short calls). The Workers AI binding is enabled in
+`wrangler.toml` and defaults to `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, so
+no external key is required. Cloudflare's free Workers AI allocation is 10,000
+Neurons/day; this workload is a small fraction of it. Anthropic and OpenAI are
+credit-based rather than permanently free, but four short calls a day cost
+pennies. When no provider is available, a deterministic fallback fills the
+slots.
 
 ## Adding content
 

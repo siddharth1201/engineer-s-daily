@@ -5,6 +5,49 @@ export interface GeneratedText {
   provider: string;
 }
 
+/**
+ * Workers AI text models have shipped several response shapes over time
+ * (`{ response: "..." }`, `{ response: { content: "..." } }`, OpenAI-style
+ * `choices`, or an array of content blocks). Normalise them to plain text.
+ */
+export function extractAiText(raw: unknown): string | null {
+  const seen = new Set<unknown>();
+
+  function walk(value: unknown, depth: number): string | null {
+    if (typeof value === "string") return value.trim().length > 0 ? value : null;
+    if (depth > 5 || value === null || typeof value !== "object") return null;
+    if (seen.has(value)) return null;
+    seen.add(value);
+
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = walk(item, depth + 1);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    const record = value as Record<string, unknown>;
+    for (const key of [
+      "response",
+      "content",
+      "text",
+      "output_text",
+      "choices",
+      "result",
+      "output",
+      "message",
+    ]) {
+      if (!(key in record)) continue;
+      const found = walk(record[key], depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  return walk(raw, 0);
+}
+
 /** Small shared text generator for curriculum content.
  *  It reuses the same provider order as article editorial generation and
  *  returns null when no provider is configured, so callers can fall back to
@@ -19,16 +62,17 @@ export async function generateText(
 
   const workersAi = async (): Promise<GeneratedText | null> => {
     if (!env.AI) return null;
-    const model = env.EDITORIAL_MODEL ?? "@cf/meta/llama-3.1-8b-instruct";
-    const response = (await env.AI.run(model, {
+    const model = env.EDITORIAL_MODEL ?? "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+    const response = await env.AI.run(model, {
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
       ],
       max_tokens: maxTokens,
       temperature: 0.3,
-    })) as { response?: string };
-    return response?.response ? { text: response.response, provider: "workers-ai" } : null;
+    });
+    const text = extractAiText(response);
+    return text ? { text, provider: "workers-ai" } : null;
   };
 
   const anthropic = async (): Promise<GeneratedText | null> => {

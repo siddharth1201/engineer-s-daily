@@ -13,8 +13,14 @@ preview_id = "b03f18b10c7c41269d6a87b9593f59d0"
 [[d1_databases]]
 binding = "DB"
 database_name = "engineer-daily"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "f3fdf674-419f-46eb-8c89-d56ad52daee1"
 migrations_dir = "migrations"
+
+# The API is served from its own hostname. Cloudflare creates the DNS record
+# and certificate for this Custom Domain on deploy.
+[[routes]]
+pattern = "engineer-daily-api.openappworld.com"
+custom_domain = true
 
 [triggers]
 crons = [
@@ -25,16 +31,18 @@ crons = [
   "0 6 * * *"
 ]
 
-# Workers AI binding. Uncomment after authenticating Wrangler and provisioning
-# the model you want to use. Local `wrangler dev` proxies this binding to the
-# Cloudflare API, so leaving it off keeps offline development working; the
-# editorial pipeline then falls back to the rule-based draft.
-# [ai]
-# binding = "AI"
+# Workers AI binding. This powers AI-written curriculum items and editorial
+# drafts without an external API key. `wrangler dev` proxies it to Cloudflare,
+# so local development needs network access; if the binding is removed the
+# pipeline falls back to the deterministic draft.
+[ai]
+binding = "AI"
 
 [vars]
 ENVIRONMENT = "production"
-SITE_URL = "https://engineerdaily.app"
+SITE_URL = "https://engineer-daily.openappworld.com"
+EDITORIAL_PROVIDER = "workers-ai"
+EDITORIAL_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 
 [dev]
 port = 8788

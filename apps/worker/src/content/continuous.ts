@@ -313,11 +313,14 @@ async function insertQuestion(
 ): Promise<boolean> {
   const id = slugify(fileId).replace(/^design-/, "");
   const generated = await aiJson(env, QUESTION_SYSTEM, referencePrompt(source, path, doc));
-  const fallbackQuestion = doc.title.replace(/^design\s+/i, "Design ");
-  const question = ensureText(
-    asString(generated?.question),
-    fallbackQuestion.endsWith("?") ? fallbackQuestion : `Design ${fileId.replace(/-/g, " ")}.`,
-  );
+  const subject = fileId
+    .replace(/^design[-_]?/i, "")
+    .replace(/[-_]+/g, " ")
+    .trim();
+  const fallbackQuestion = doc.title.trim().endsWith("?")
+    ? doc.title.trim()
+    : `How would you design ${/^[aeiou]/i.test(subject) ? "an" : "a"} ${subject}?`;
+  const question = ensureText(asString(generated?.question), fallbackQuestion);
   const difficultyValue = asString(generated?.difficulty);
   const difficulty = ["easy", "medium", "hard"].includes(difficultyValue ?? "")
     ? difficultyValue!

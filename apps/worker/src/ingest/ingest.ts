@@ -5,9 +5,21 @@ import {
   getDueSources,
   getSourceById,
   ingestSummary,
-  insertArticles,
-  recordFetch,
+  saveSourceResult,
 } from "./store";
+
+/** Free-plan invocations are limited to 50 D1 queries and 50 subrequests, so
+ *  a single run must stay well below that. One fetch per source is one
+ *  subrequest and one batch write is one D1 query. */
+export const DEFAULT_MAX_SOURCES_PER_RUN = 20;
+
+function maxSourcesPerRun(env: Env): number {
+  const configured = Number.parseInt(env.INGEST_MAX_SOURCES ?? "", 10);
+  const value = Number.isFinite(configured) && configured > 0
+    ? configured
+    : DEFAULT_MAX_SOURCES_PER_RUN;
+  return Math.min(Math.max(value, 1), 40);
+}
 
 async function mapLimit<T, R>(
   items: T[],
@@ -38,7 +50,7 @@ async function ingestSource(
   const result = await fetchSource(source);
 
   if (result.notModified) {
-    await recordFetch(env, source, {
+    await saveSourceResult(env, source, {
       ok: true,
       status: 304,
       itemsFound: 0,
@@ -51,7 +63,7 @@ async function ingestSource(
   }
 
   if (!result.ok) {
-    await recordFetch(env, source, {
+    await saveSourceResult(env, source, {
       ok: false,
       status: result.status,
       itemsFound: 0,
@@ -62,16 +74,20 @@ async function ingestSource(
     return { found: 0, inserted: 0, ok: false };
   }
 
-  const inserted = await insertArticles(env, source, result.items);
-  await recordFetch(env, source, {
-    ok: true,
-    status: result.status,
-    itemsFound: result.items.length,
-    itemsNew: inserted,
-    durationMs: Date.now() - started,
-    etag: result.etag,
-    lastModified: result.lastModified,
-  });
+  const inserted = await saveSourceResult(
+    env,
+    source,
+    {
+      ok: true,
+      status: result.status,
+      itemsFound: result.items.length,
+      itemsNew: 0,
+      durationMs: Date.now() - started,
+      etag: result.etag,
+      lastModified: result.lastModified,
+    },
+    result.items,
+  );
 
   return { found: result.items.length, inserted, ok: true };
 }
@@ -96,8 +112,12 @@ export async function runIngestion(
     );
     sources = resolved.filter((source): source is SourceRecord => source !== null);
   } else {
-    sources = await getDueSources(env, options.limit ?? 25);
+    sources = await getDueSources(env, options.limit ?? 20);
   }
+
+  // Never process more sources than the invocation budget allows, regardless
+  // of what an admin request or cron entry asked for.
+  sources = sources.slice(0, maxSourcesPerRun(env));
 
   const stats: IngestStats = {
     sourcesDue: sources.length,
@@ -113,7 +133,7 @@ export async function runIngestion(
       const result = await ingestSource(env, source);
       return { source, result };
     } catch (error) {
-      await recordFetch(env, source, {
+      await saveSourceResult(env, source, {
         ok: false,
         status: 0,
         itemsFound: 0,

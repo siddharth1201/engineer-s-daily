@@ -12,7 +12,9 @@ import type {
 const API_URL =
   import.meta.env.PUBLIC_API_URL ??
   import.meta.env.API_URL ??
-  "http://127.0.0.1:8788";
+  (import.meta.env.DEV
+    ? "http://127.0.0.1:8788"
+    : "https://engineer-daily-api.openappworld.com");
 
 async function getJson<T>(path: string, fallback: T): Promise<T> {
   try {

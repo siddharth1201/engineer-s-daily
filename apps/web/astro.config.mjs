@@ -3,7 +3,7 @@ import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
 
 export default defineConfig({
-  site: "https://engineerdaily.app",
+  site: "https://engineer-daily.openappworld.com",
   output: "server",
   adapter: cloudflare({ imageService: "compile" }),
   integrations: [react()],
