@@ -16,16 +16,20 @@ async function ingestAndGrow(env: Env, limit: number): Promise<void> {
   }
 }
 
+/**
+ * Ingestion runs twice daily to stay inside D1 free-tier row-read limits.
+ *
+ * Twice is enough because sources are polled with ETag/Last-Modified — an
+ * unchanged feed costs one cheap HEAD-like request and writes nothing. The
+ * daily edition is composed at 05:30 UTC from whatever signal landed by then.
+ */
 export async function runScheduled(env: Env, cron: string): Promise<void> {
   switch (cron) {
-    case "*/15 * * * *":
-      await ingestAndGrow(env, 8);
+    case "0 5 * * *":
+      await ingestAndGrow(env, 6);
       return;
-    case "0 * * * *":
-      await ingestAndGrow(env, 12);
-      return;
-    case "0 */6 * * *":
-      await ingestAndGrow(env, 16);
+    case "0 17 * * *":
+      await ingestAndGrow(env, 6);
       return;
     case "30 5 * * *":
       await runDailyCuration(env);
@@ -39,7 +43,7 @@ export async function runScheduled(env: Env, cron: string): Promise<void> {
       }
       return;
     default:
-      await ingestAndGrow(env, 8);
+      await ingestAndGrow(env, 6);
   }
 }
 
