@@ -45,14 +45,26 @@ export interface FetchOutcome {
   error?: string;
 }
 
+interface SearchCandidate {
+  id: string;
+  title: string;
+  summary: string;
+  metadata: string;
+}
+
 /**
- * Persist one source's fetch outcome in a single `DB.batch()` call.
+ * Persist one source's fetch outcome in two `DB.batch()` calls.
  *
  * Cloudflare's free plan allows 50 D1 queries per Worker invocation, and a
  * `batch()` counts as one query regardless of how many statements it contains.
- * Writing the article upserts, search index rows, fetch log, and source state
- * together keeps ingestion at exactly one query per source (plus a couple of
- * fixed queries per run) instead of several per article.
+ * The first batch writes the articles and reports which rows actually changed.
+ * The second batch indexes only those rows, then writes the fetch log and
+ * source state.
+ *
+ * This matters because the old path ran `DELETE FROM search_fts WHERE id = ?`
+ * for every item. `id` is UNINDEXED in the FTS table, so each delete scanned
+ * the whole index. A 1,300-article backfill was millions of row reads. The new
+ * path deletes by the FTS rowid, which is the table's primary key.
  */
 export async function saveSourceResult(
   env: Env,
@@ -61,8 +73,11 @@ export async function saveSourceResult(
   items: RawItem[] = [],
 ): Promise<number> {
   const now = nowIso();
-  const statements: D1PreparedStatement[] = [];
+  const articleStatements: D1PreparedStatement[] = [];
   const insertPositions: number[] = [];
+  const insertCandidates: SearchCandidate[] = [];
+  const updatePositions: number[] = [];
+  const updateCandidates: SearchCandidate[] = [];
   let relevantItems = 0;
 
   for (const item of items.slice(0, MAX_ITEMS_PER_SOURCE)) {
@@ -79,11 +94,12 @@ export async function saveSourceResult(
     const audience = inferAudience(item);
     const words = item.summary ? item.summary.split(/\s+/).length : 0;
     const metadata = JSON.stringify({ source: source.name, url: canonicalUrl, domains });
+    const candidate: SearchCandidate = { id, title: item.title, summary: item.summary, metadata };
 
-    // `RETURNING id` yields a row only when the article was newly inserted,
-    // which lets us report an accurate `itemsNew` count from the batch result.
-    insertPositions.push(statements.length);
-    statements.push(
+    // `meta.changes` tells us whether this statement actually inserted a row.
+    insertPositions.push(articleStatements.length);
+    insertCandidates.push(candidate);
+    articleStatements.push(
       env.DB.prepare(
         `INSERT OR IGNORE INTO articles
           (id, canonical_url, url_hash, title, author, source_id, published_at,
@@ -91,8 +107,7 @@ export async function saveSourceResult(
            image_url, category, domains_json, content_types_json, modalities_json,
            impact, lifecycle, audience_json, entities_json, impact_score,
            status, review_status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         RETURNING id`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).bind(
         id,
         canonicalUrl,
@@ -127,7 +142,9 @@ export async function saveSourceResult(
     // Feeds correct headlines, summaries, and publication times after first
     // publication. Classification is refreshed too, so taxonomy changes apply
     // to the existing corpus without a full re-ingest of every source.
-    statements.push(
+    updatePositions.push(articleStatements.length);
+    updateCandidates.push(candidate);
+    articleStatements.push(
       env.DB.prepare(
         `UPDATE articles
          SET title = ?, summary = ?, author = COALESCE(?, author),
@@ -162,20 +179,60 @@ export async function saveSourceResult(
         impact,
       ),
     );
+  }
 
-    // FTS5 has no conflict resolution, so replace by deleting first. This is
-    // safe for both new and existing articles and keeps the index consistent.
+  // Phase 1: write articles only. No FTS work happens for unchanged rows.
+  const articleResults =
+    articleStatements.length > 0 ? await env.DB.batch(articleStatements) : [];
+
+  let inserted = 0;
+  const changed = new Map<string, SearchCandidate>();
+
+  for (let i = 0; i < insertPositions.length; i++) {
+    const position = insertPositions[i] ?? -1;
+    if ((articleResults[position]?.meta?.changes ?? 0) > 0) {
+      inserted++;
+      const candidate = insertCandidates[i];
+      if (candidate) changed.set(candidate.id, candidate);
+    }
+  }
+
+  for (let i = 0; i < updatePositions.length; i++) {
+    const position = updatePositions[i] ?? -1;
+    if ((articleResults[position]?.meta?.changes ?? 0) > 0) {
+      const candidate = updateCandidates[i];
+      if (candidate) changed.set(candidate.id, candidate);
+    }
+  }
+
+  // Phase 2: index changed articles, then record the fetch and source state.
+  const statements: D1PreparedStatement[] = [];
+  for (const candidate of changed.values()) {
+    const docId = `article:${candidate.id}`;
     statements.push(
-      env.DB.prepare("DELETE FROM search_fts WHERE id = ?").bind(`article:${id}`),
       env.DB.prepare(
-        `INSERT INTO search_fts (id, type, entity_id, title, body, metadata)
-         VALUES (?, 'article', ?, ?, ?, ?)`,
-      ).bind(`article:${id}`, id, item.title, item.summary, metadata),
-      env.DB.prepare(
-        `INSERT OR REPLACE INTO search_documents
+        `INSERT INTO search_documents
            (id, type, entity_id, title, body, metadata_json, updated_at)
-         VALUES (?, 'article', ?, ?, ?, ?, ?)`,
-      ).bind(`article:${id}`, id, item.title, item.summary, metadata, now),
+         VALUES (?, 'article', ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           type = excluded.type,
+           entity_id = excluded.entity_id,
+           title = excluded.title,
+           body = excluded.body,
+           metadata_json = excluded.metadata_json,
+           updated_at = excluded.updated_at`,
+      ).bind(docId, candidate.id, candidate.title, candidate.summary, candidate.metadata, now),
+      // Delete by FTS rowid, not the UNINDEXED id column. The rowid is the
+      // primary key and maps 1:1 to search_documents.rowid.
+      env.DB.prepare(
+        `DELETE FROM search_fts
+         WHERE rowid = (SELECT rowid FROM search_documents WHERE id = ?)`,
+      ).bind(docId),
+      env.DB.prepare(
+        `INSERT INTO search_fts (rowid, id, type, entity_id, title, body, metadata)
+         SELECT rowid, id, type, entity_id, title, body, metadata_json
+         FROM search_documents WHERE id = ?`,
+      ).bind(docId),
     );
   }
 
@@ -227,11 +284,7 @@ export async function saveSourceResult(
     );
   }
 
-  const results = await env.DB.batch(statements);
-  let inserted = 0;
-  for (const position of insertPositions) {
-    if ((results[position]?.results?.length ?? 0) > 0) inserted++;
-  }
+  await env.DB.batch(statements);
   return inserted;
 }
 

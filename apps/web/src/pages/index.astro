@@ -5,28 +5,20 @@ import EmptyState from "../components/EmptyState.astro";
 import FollowButton from "../components/FollowButton.astro";
 import {
   formatDate,
-  getCompany,
-  getConcept,
-  getLatestEdition,
-  getNews,
-  getQuestion,
+  getHome,
   relativeTime,
 } from "../lib/api";
 import { DOMAIN_LABELS, DOMAIN_TONES, parseJsonArray, type EditionItem } from "../lib/types";
 
-const edition = await getLatestEdition();
-const fallbackNews = edition ? { articles: [], total: 0 } : await getNews({ limit: 12 });
+const home = await getHome();
+const edition = home?.edition ?? null;
+const company = home?.company ?? null;
+const concept = home?.concept ?? null;
+const question = home?.question ?? null;
+const fallbackNews = home?.fallbackNews ?? { articles: [], total: 0 };
 
 const aiItems = (edition?.items ?? []).filter((item) => item.section_key === "ai");
 const engineeringItems = (edition?.items ?? []).filter((item) => item.section_key === "engineering");
-
-const [company, concept, question] = edition
-  ? await Promise.all([
-      edition.company_id ? getCompany(edition.company_id) : Promise.resolve(null),
-      edition.concept_id ? getConcept(edition.concept_id) : Promise.resolve(null),
-      edition.question_id ? getQuestion(edition.question_id) : Promise.resolve(null),
-    ])
-  : [null, null, null];
 
 const allDomains = new Set<string>();
 for (const item of edition?.items ?? []) {

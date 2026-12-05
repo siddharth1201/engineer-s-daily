@@ -2,12 +2,14 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { Env } from "./types";
 import { CORS_HEADERS, json, noStore } from "./lib/http";
+import { cacheKeyFor, isCacheableRequest, responseCacheSeconds } from "./lib/cache";
 import { newsRoutes } from "./routes/news";
 import { editionRoutes } from "./routes/editions";
 import { contentRoutes } from "./routes/content";
 import { searchRoutes } from "./routes/search";
 import { adminRoutes } from "./routes/admin";
 import { compatRoutes } from "./routes/compat";
+import { homeRoutes } from "./routes/home";
 import { runScheduled } from "./scheduler";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -22,12 +24,61 @@ app.use(
   }),
 );
 
+app.use("/api/*", async (c, next) => {
+  if (!isCacheableRequest(c.req.raw)) {
+    await next();
+    c.header("X-Cache", "BYPASS");
+    return;
+  }
+
+  const cache = typeof caches !== "undefined" ? caches.default : undefined;
+  if (!cache) {
+    await next();
+    return;
+  }
+
+  const key = cacheKeyFor(c.req.raw);
+  let cached: Response | undefined;
+  try {
+    cached = await cache.match(key);
+  } catch {
+    await next();
+    return;
+  }
+
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    headers.set("X-Cache", "HIT");
+    return new Response(cached.body, {
+      status: cached.status,
+      statusText: cached.statusText,
+      headers,
+    });
+  }
+
+  await next();
+  c.header("X-Cache", "MISS");
+
+  const ttl = responseCacheSeconds(c.res);
+  if (ttl <= 0 || c.res.status !== 200 || c.res.headers.has("Set-Cookie")) return;
+
+  const cacheResponse = c.res.clone();
+  cacheResponse.headers.set("X-Cache", "MISS");
+  const put = cache.put(key, cacheResponse);
+  try {
+    c.executionCtx.waitUntil(put);
+  } catch {
+    await put;
+  }
+});
+
 app.get("/", (c) =>
   json(
     {
       name: "Engineer Daily API",
       version: "v1",
       endpoints: [
+        "/api/home",
         "/api/editions/latest",
         "/api/news",
         "/api/news/latest",
@@ -73,6 +124,7 @@ app.get("/api/content/meta", async (c) => {
   );
 });
 
+app.route("/api/home", homeRoutes);
 app.route("/api/news", newsRoutes);
 app.route("/api/editions", editionRoutes);
 app.route("/api/search", searchRoutes);

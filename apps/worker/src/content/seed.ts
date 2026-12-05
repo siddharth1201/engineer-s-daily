@@ -351,7 +351,15 @@ export async function seedContent(env: Env): Promise<typeof contentCounts> {
   // Search index for the Git-backed library. Articles index themselves during
   // ingestion, so only rebuild the editorial entity types here.
   statements.push(
-    env.DB.prepare("DELETE FROM search_fts WHERE type IN ('company','concept','lesson','path')"),
+    // FTS rowids map 1:1 to search_documents.rowid, so this avoids a scan of
+    // the UNINDEXED FTS id column.
+    env.DB.prepare(
+      `DELETE FROM search_fts
+       WHERE rowid IN (
+         SELECT rowid FROM search_documents
+         WHERE type IN ('company','concept','lesson','path')
+       )`,
+    ),
     env.DB.prepare(
       "DELETE FROM search_documents WHERE type IN ('company','concept','lesson','path')",
     ),
@@ -371,9 +379,10 @@ export async function seedContent(env: Env): Promise<typeof contentCounts> {
          VALUES (?, ?, ?, ?, ?, ?)`,
       ).bind(docId, type, entityId, title, body, JSON.stringify(metadata)),
       env.DB.prepare(
-        `INSERT INTO search_fts (id, type, entity_id, title, body, metadata)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-      ).bind(docId, type, entityId, title, body, JSON.stringify(metadata)),
+        `INSERT INTO search_fts (rowid, id, type, entity_id, title, body, metadata)
+         SELECT rowid, id, type, entity_id, title, body, metadata_json
+         FROM search_documents WHERE id = ?`,
+      ).bind(docId),
     );
   };
 

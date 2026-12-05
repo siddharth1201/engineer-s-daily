@@ -1,5 +1,7 @@
 import { Hono } from "hono";
+import type { Context } from "hono";
 import type { Env } from "../types";
+import { invalidateApiCache } from "../lib/cache";
 import { isAdmin, json, unauthorized } from "../lib/http";
 import { seedContent } from "../content/seed";
 import { runIngestion } from "../ingest/ingest";
@@ -15,6 +17,40 @@ import { runCompanyOfDay, runCurriculumSync } from "../content/continuous";
 
 export const adminRoutes = new Hono<{ Bindings: Env }>();
 
+const CACHE_PATHS = {
+  all: [
+    "/api/home",
+    "/api/news",
+    "/api/news/latest",
+    "/api/editions",
+    "/api/editions/latest",
+    "/api/daily",
+    "/api/companies",
+    "/api/concepts",
+    "/api/lessons",
+    "/api/paths",
+    "/api/questions",
+    "/api/content/meta",
+    "/api/search",
+  ],
+  news: ["/api/home", "/api/news", "/api/news/latest", "/api/search"],
+  edition: ["/api/home", "/api/editions", "/api/editions/latest", "/api/daily"],
+  content: [
+    "/api/home",
+    "/api/companies",
+    "/api/concepts",
+    "/api/lessons",
+    "/api/paths",
+    "/api/questions",
+    "/api/content/meta",
+    "/api/search",
+  ],
+} as const;
+
+async function purge(c: Context<{ Bindings: Env }>, paths: readonly string[]): Promise<void> {
+  await invalidateApiCache(new URL(c.req.url).origin, [...paths]);
+}
+
 adminRoutes.use("*", async (c, next) => {
   if (!isAdmin(c.req.raw, c.env)) return unauthorized();
   await next();
@@ -22,6 +58,7 @@ adminRoutes.use("*", async (c, next) => {
 
 adminRoutes.post("/seed", async (c) => {
   const counts = await seedContent(c.env);
+  await purge(c, CACHE_PATHS.all);
   return json({ ok: true, counts });
 });
 
@@ -34,6 +71,7 @@ adminRoutes.post("/ingest", async (c) => {
     limit: body.limit,
     sourceIds: body.sourceIds,
   });
+  await purge(c, CACHE_PATHS.news);
   return json({ ok: true, stats });
 });
 
@@ -62,6 +100,7 @@ adminRoutes.post("/editions/:date/publish", async (c) => {
       409,
     );
   }
+  if (result.ok) await purge(c, CACHE_PATHS.edition);
   return json({ ok: result.ok, date, pending: result.pending }, result.ok ? 200 : 404);
 });
 
@@ -71,6 +110,7 @@ adminRoutes.post("/editorial/enrich", async (c) => {
   const body = (await c.req.json().catch(() => ({}))) as { date?: string; force?: boolean };
   const date = body.date ?? new Date().toISOString().slice(0, 10);
   const result = await enrichEdition(c.env, date, { force: body.force === true });
+  await purge(c, CACHE_PATHS.news);
   return json({ ok: true, date, ...result });
 });
 
@@ -88,12 +128,14 @@ adminRoutes.post("/editorial/:id/approve", async (c) => {
   };
   const ok = await reviewArticle(c.env, c.req.param("id"), "approve", body);
   if (!ok) return json({ ok: false, reason: "Article not found or has no draft" }, 404);
+  await purge(c, CACHE_PATHS.news);
   return json({ ok: true, id: c.req.param("id"), status: "approved" });
 });
 
 adminRoutes.post("/editorial/:id/reject", async (c) => {
   const ok = await reviewArticle(c.env, c.req.param("id"), "reject");
   if (!ok) return json({ ok: false, reason: "Article not found" }, 404);
+  await purge(c, CACHE_PATHS.news);
   return json({ ok: true, id: c.req.param("id"), status: "rejected" });
 });
 
@@ -101,21 +143,25 @@ adminRoutes.post("/editorial/approve-edition", async (c) => {
   const body = (await c.req.json().catch(() => ({}))) as { date?: string };
   const date = body.date ?? new Date().toISOString().slice(0, 10);
   const approved = await approveEditionDrafts(c.env, date);
+  await purge(c, [...CACHE_PATHS.news, ...CACHE_PATHS.edition]);
   return json({ ok: true, date, approved });
 });
 
 adminRoutes.post("/curriculum/refresh", async (c) => {
   const result = await runCurriculumUpdate(c.env);
+  await purge(c, CACHE_PATHS.content);
   return json({ ok: true, ...result });
 });
 
 adminRoutes.post("/content/sync", async (c) => {
   const result = await runCurriculumSync(c.env);
+  await purge(c, CACHE_PATHS.content);
   return json({ ok: true, ...result });
 });
 
 adminRoutes.post("/content/company-of-day", async (c) => {
   const result = await runCompanyOfDay(c.env);
+  await purge(c, CACHE_PATHS.content);
   return json({ ok: true, ...result });
 });
 

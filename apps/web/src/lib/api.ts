@@ -32,6 +32,18 @@ export function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
+export interface HomePayload {
+  edition: Edition | null;
+  company: Company | null;
+  concept: Concept | null;
+  question: Question | null;
+  fallbackNews: { articles: NewsArticle[]; total: number } | null;
+}
+
+export async function getHome(): Promise<HomePayload | null> {
+  return getJson<HomePayload | null>("/api/home", null);
+}
+
 export async function getLatestEdition(): Promise<Edition | null> {
   return getJson<Edition | null>("/api/editions/latest", null);
 }

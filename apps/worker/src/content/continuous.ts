@@ -171,14 +171,28 @@ async function indexEntity(
   const docId = `${type}:${entityId}`;
   await env.DB.batch([
     env.DB.prepare(
-      `INSERT INTO search_documents (id, type, entity_id, title, body, metadata_json)
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET title=excluded.title, body=excluded.body`,
-    ).bind(docId, type, entityId, title, body, JSON.stringify(metadata)),
+      `INSERT INTO search_documents
+         (id, type, entity_id, title, body, metadata_json, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         type = excluded.type,
+         entity_id = excluded.entity_id,
+         title = excluded.title,
+         body = excluded.body,
+         metadata_json = excluded.metadata_json,
+         updated_at = excluded.updated_at`,
+    ).bind(docId, type, entityId, title, body, JSON.stringify(metadata), nowIso()),
+    // FTS rowids map 1:1 to search_documents.rowid, so this delete uses the
+    // primary key instead of scanning the UNINDEXED id column.
     env.DB.prepare(
-      `INSERT INTO search_fts (id, type, entity_id, title, body, metadata)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    ).bind(docId, type, entityId, title, body, JSON.stringify(metadata)),
+      `DELETE FROM search_fts
+       WHERE rowid = (SELECT rowid FROM search_documents WHERE id = ?)`,
+    ).bind(docId),
+    env.DB.prepare(
+      `INSERT INTO search_fts (rowid, id, type, entity_id, title, body, metadata)
+       SELECT rowid, id, type, entity_id, title, body, metadata_json
+       FROM search_documents WHERE id = ?`,
+    ).bind(docId),
   ]);
 }
 
