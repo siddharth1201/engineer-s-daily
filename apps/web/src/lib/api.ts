@@ -48,6 +48,82 @@ export async function getLatestEdition(): Promise<Edition | null> {
   return getJson<Edition | null>("/api/editions/latest", null);
 }
 
+/** ── Editorial review (admin) ──────────────────────────────────────────── */
+
+export interface EditorialItem {
+  id: string;
+  title: string;
+  summary: string;
+  url: string;
+  sourceName: string;
+  whyItMatters: string | null;
+  keyTakeaways: string[];
+  reviewStatus: string;
+  aiJobId: string | null;
+  updatedAt: string;
+}
+
+export async function getEditorialQueue(token: string): Promise<{ items: EditorialItem[]; total: number } | null> {
+  return getJsonWithAuth<{ items: EditorialItem[]; total: number } | null>(
+    "/api/admin/editorial/queue?status=pending&limit=50",
+    token,
+    { items: [], total: 0 },
+  );
+}
+
+export async function approveEditorialItem(
+  token: string,
+  id: string,
+  body: { whyItMatters?: string; keyTakeaways?: string[] },
+): Promise<boolean> {
+  const response = await fetchWithAuth(`${API_URL}/api/admin/editorial/${encodeURIComponent(id)}/approve`, token, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  return response.ok;
+}
+
+export async function rejectEditorialItem(token: string, id: string): Promise<boolean> {
+  const response = await fetchWithAuth(`${API_URL}/api/admin/editorial/${encodeURIComponent(id)}/reject`, token, {
+    method: "POST",
+  });
+  return response.ok;
+}
+
+export async function approveEditionDrafts(token: string, date: string): Promise<boolean> {
+  const response = await fetchWithAuth(`${API_URL}/api/admin/editorial/approve-edition`, token, {
+    method: "POST",
+    body: JSON.stringify({ date }),
+  });
+  return response.ok;
+}
+
+export async function publishEdition(token: string, date: string): Promise<boolean> {
+  const response = await fetchWithAuth(`${API_URL}/api/admin/editions/${encodeURIComponent(date)}/publish`, token, {
+    method: "POST",
+    body: JSON.stringify({ force: true }),
+  });
+  return response.ok;
+}
+
+async function getJsonWithAuth<T>(path: string, token: string, fallback: T): Promise<T> {
+  const response = await fetchWithAuth(`${API_URL}${path}`, token);
+  if (!response.ok) return fallback;
+  return (await response.json()) as T;
+}
+
+async function fetchWithAuth(input: string, token: string, init?: RequestInit): Promise<Response> {
+  return fetch(input, {
+    ...init,
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      ...(init?.headers ?? {}),
+    },
+  });
+}
+
 export interface ContentMeta {
   sources: number;
   companies: number;

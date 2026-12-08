@@ -31,6 +31,7 @@ const nav = [
   { href: "/concepts", label: "Concepts" },
   { href: "/learn", label: "Learn" },
   { href: "/practice", label: "Practice" },
+  { href: "/review", label: "Review" },
 ];
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).toString();

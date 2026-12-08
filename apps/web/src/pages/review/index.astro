@@ -1,0 +1,412 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const ADMIN_TOKEN_KEY = "ed:admin-token";
+
+const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
+// Note: localStorage isn't available in Astro's server-side render. The token
+// state is bootstrapped client-side below.
+---
+
+<BaseLayout
+  title="Editorial Review — Engineer Daily"
+  description="Approve or reject AI-enriched articles before they ship in the daily edition."
+  section="review"
+>
+  <header class="masthead">
+    <div class="masthead-meta">
+      <span class="kicker" style="margin: 0;">Editorial review</span>
+      <span class="mono muted" id="token-status">{storedToken ? "Signed in" : "Sign in required"}</span>
+    </div>
+    <h1>Editorial Review</h1>
+    <p class="lede">
+      AI-enriched articles land here before they ship in the daily edition. Approve or reject each one. Nothing
+      appears on the site until it is reviewed.
+    </p>
+  </header>
+
+  {storedToken ? (
+    <>
+      <div id="review-app">
+        <div class="review-toolbar" style="margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <button class="button" id="refresh-btn" type="button">Refresh queue</button>
+          <span class="mono muted" id="queue-count">Loading…</span>
+          <a class="button secondary" href="#" id="signout-btn" style="margin-left: auto;">Sign out</a>
+        </div>
+
+        <div id="review-empty" style="display: none;">
+          <div class="card flat" data-tone="slate" style="text-align: center; padding: 40px 20px;">
+            <p class="muted" style="font-size: 15px;">No pending editorial items. Everything is caught up.</p>
+          </div>
+        </div>
+
+        <div id="review-list"></div>
+
+        <div id="edition-actions" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
+          <h2 style="margin: 0 0 12px 0; font-size: 16px;">Publish today's edition</h2>
+          <p class="muted" style="font-size: 13px; margin-bottom: 12px;">
+            Approve all remaining editorial drafts and publish the latest edition. This is the final step before it
+            appears on the homepage.
+          </p>
+          <div style="display: flex; gap: 10px;">
+            <button class="button" id="approve-edition-btn" type="button" disabled>Approve edition drafts</button>
+            <button class="button" id="publish-edition-btn" type="button" disabled>Publish edition</button>
+            <span class="mono muted" id="edition-status"></span>
+          </div>
+        </div>
+      </div>
+    </>
+  ) : (
+    <div class="card flat" data-tone="slate" style="max-width: 420px; margin: 32px auto;">
+      <h2 style="margin-top: 0;">Sign in to review</h2>
+      <p class="muted" style="font-size: 13px;">
+        Enter your admin token to access the editorial review queue. You can find it in your Cloudflare worker
+        secrets as <code>ADMIN_TOKEN</code>.
+      </p>
+      <form id="token-form" style="display: flex; gap: 8px; margin-top: 12px;">
+        <input
+          id="token-input"
+          type="password"
+          placeholder="Admin token"
+          style="flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--mono); font-size: 12px;"
+          required
+        />
+        <button class="button" type="button" id="token-submit">Sign in</button>
+      </form>
+      <p class="muted" style="font-size: 12px; margin-top: 8px;">
+        The token is stored in <code>localStorage</code> only — never sent to anyone except your own worker API.
+      </p>
+    </div>
+  )}
+</BaseLayout>
+
+<script>
+  const ADMIN_TOKEN_KEY = "ed:admin-token";
+  const API_URL = "https://engineer-daily-api.openappworld.com";
+
+  let token = localStorage.getItem(ADMIN_TOKEN_KEY);
+  let items: { id: string; title: string; summary: string; url: string; sourceName: string; whyItMatters: string | null; keyTakeaways: string[]; reviewStatus: string; aiJobId: string | null; updatedAt: string }[] = [];
+  let latestEdition: { date?: string; status?: string; published_at?: string | null } | null = null;
+
+  const tokenStatus = document.getElementById("token-status") as HTMLElement | null;
+  const tokenForm = document.getElementById("token-form") as HTMLFormElement | null;
+  const tokenInput = document.getElementById("token-input") as HTMLInputElement | null;
+  const reviewApp = document.getElementById("review-app") as HTMLElement | null;
+  const reviewEmpty = document.getElementById("review-empty") as HTMLElement | null;
+  const reviewList = document.getElementById("review-list") as HTMLElement | null;
+  const queueCount = document.getElementById("queue-count") as HTMLElement | null;
+  const refreshBtn = document.getElementById("refresh-btn") as HTMLButtonElement | null;
+  const approveEditionBtn = document.getElementById("approve-edition-btn") as HTMLButtonElement | null;
+  const publishEditionBtn = document.getElementById("publish-edition-btn") as HTMLButtonElement | null;
+  const editionStatus = document.getElementById("edition-status") as HTMLElement | null;
+
+  // ── auth ──────────────────────────────────────────────────────────────
+
+  if (tokenForm && tokenInput) {
+    tokenForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = tokenInput.value.trim();
+      if (!value) return;
+      localStorage.setItem(ADMIN_TOKEN_KEY, value);
+      token = value;
+      tokenInput.value = "";
+      if (tokenStatus) tokenStatus.textContent = "Signed in";
+      if (tokenForm?.parentElement) tokenForm.parentElement.style.display = "none";
+      if (reviewApp) reviewApp.style.display = "block";
+      loadQueue();
+      loadEdition();
+    });
+  }
+
+  if (token && reviewApp && tokenForm) {
+    if (tokenForm.parentElement) tokenForm.parentElement.style.display = "none";
+    reviewApp.style.display = "block";
+    if (tokenStatus) tokenStatus.textContent = "Signed in";
+    loadQueue();
+    loadEdition();
+  }
+
+  // ── fetch helpers ─────────────────────────────────────────────────────
+
+  async function api(path: string, init: RequestInit = {}) {
+    return fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(init.headers as Record<string, string> ?? {}),
+      },
+    });
+  }
+
+  // ── queue ─────────────────────────────────────────────────────────────
+
+  async function loadQueue() {
+    try {
+      const res = await api("/api/admin/editorial/queue?status=pending&limit=50");
+      const data = await res.json();
+      items = data.items ?? [];
+      if (queueCount) queueCount.textContent = `${items.length} pending`;
+      renderQueue();
+    } catch (error) {
+      console.error("Failed to load queue", error);
+      if (queueCount) queueCount.textContent = "Error loading";
+    }
+  }
+
+  function renderQueue() {
+    if (!reviewList || !reviewEmpty) return;
+
+    if (items.length === 0) {
+      reviewList.innerHTML = "";
+      reviewEmpty.style.display = "block";
+      return;
+    }
+
+    reviewEmpty.style.display = "none";
+    reviewList.innerHTML = items.map((item) => reviewCard(item)).join("");
+    attachButtonHandlers();
+  }
+
+  function reviewCard(item: { id: string; title: string; summary: string; url: string; sourceName: string; whyItMatters: string | null; keyTakeaways: string[]; reviewStatus: string; aiJobId: string | null; updatedAt: string }) {
+    const takeaways = (item.keyTakeaways ?? [])
+      .map((t: string) => `<li>${escapeHtml(t)}</li>`)
+      .join("");
+
+    return `
+      <article class="card" data-tone="slate" id="item-${item.id}" style="margin-bottom: 12px; border-left: 4px solid var(--line-strong);">
+        <div style="padding: 14px 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+            <h3 style="margin: 0; font-size: 16px; line-height: 1.35;">${escapeHtml(item.title)}</h3>
+            <span class="tag" style="font-size: 11px; padding: 2px 6px;">${item.reviewStatus ?? "pending"}</span>
+          </div>
+          <div style="margin-bottom: 8px; font-size: 13px; color: var(--ink-soft);">${escapeHtml(item.summary ?? "")}</div>
+          ${item.whyItMatters ? `
+            <div class="why-box" style="margin-bottom: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--accent-soft); border: 1px solid var(--line-strong); font-size: 13px;">
+              <strong style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">Why it matters</strong>
+              <p style="margin: 4px 0 0 0;">${escapeHtml(item.whyItMatters)}</p>
+            </div>
+          ` : ""}
+          ${takeaways ? `
+            <ul style="margin: 0 0 8px 0; padding-left: 16px; font-size: 13px; color: var(--ink-soft);">${takeaways}</ul>
+          ` : ""}
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);">
+            <span>${escapeHtml(item.sourceName)}</span>
+            <span>${item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : ""}</span>
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent); text-decoration: underline;">Read source →</a>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 10px;">
+            <button class="button approve-btn" type="button" data-id="${escapeHtml(item.id)}" style="flex: 1;">Approve</button>
+            <button class="button secondary reject-btn" type="button" data-id="${escapeHtml(item.id)}" style="flex: 1;">Reject</button>
+          </div>
+          <div id="status-${escapeHtml(item.id)}" style="margin-top: 6px; font-size: 11px;"></div>
+        </div>
+      </article>
+    `;
+  }
+
+  function attachButtonHandlers() {
+    items.forEach((item) => {
+      const approve = document.querySelector(`[data-id="${escapeHtml(item.id)}"].approve-btn`) as HTMLButtonElement | null;
+      const reject = document.querySelector(`[data-id="${escapeHtml(item.id)}"].reject-btn`) as HTMLButtonElement | null;
+      const status = document.getElementById(`status-${item.id}`) as HTMLElement | null;
+
+      if (approve) {
+        approve.addEventListener("click", async () => {
+          approve.disabled = true;
+          if (reject) reject.disabled = true;
+          try {
+            const body = {
+              whyItMatents: item.whyItMatters ?? undefined,
+              keyTakeaways: item.keyTakeaways,
+            };
+            const res = await api(`/api/admin/editorial/${encodeURIComponent(item.id)}/approve`, {
+              method: "POST",
+              body: JSON.stringify(body),
+            });
+            if (res.ok) {
+              if (status) {
+                status.textContent = "Approved";
+                status.style.color = "var(--green)";
+              }
+              items = items.filter((i) => i.id !== item.id);
+              renderQueue();
+              loadEdition();
+            } else {
+              if (status) {
+                status.textContent = "Failed";
+                status.style.color = "var(--accent)";
+              }
+              approve.disabled = false;
+              if (reject) reject.disabled = false;
+            }
+          } catch {
+            if (status) {
+              status.textContent = "Error";
+              status.style.color = "var(--accent)";
+            }
+            approve.disabled = false;
+            if (reject) reject.disabled = false;
+          }
+        });
+      }
+
+      if (reject) {
+        reject.addEventListener("click", async () => {
+          if (approve) approve.disabled = true;
+          reject.disabled = true;
+          try {
+            const res = await api(`/api/admin/editorial/${encodeURIComponent(item.id)}/reject`, {
+              method: "POST",
+            });
+            if (res.ok) {
+              if (status) {
+                status.textContent = "Rejected";
+                status.style.color = "var(--accent)";
+              }
+              items = items.filter((i) => i.id !== item.id);
+              renderQueue();
+              loadEdition();
+            } else {
+              if (status) {
+                status.textContent = "Failed";
+                status.style.color = "var(--accent)";
+              }
+              if (approve) approve.disabled = false;
+              reject.disabled = false;
+            }
+          } catch {
+            if (status) {
+              status.textContent = "Error";
+              status.style.color = "var(--accent)";
+            }
+            if (approve) approve.disabled = false;
+            reject.disabled = false;
+          }
+        });
+      }
+    });
+  }
+
+  // ── edition ───────────────────────────────────────────────────────────
+
+  async function loadEdition() {
+    try {
+      const res = await api("/api/editions/latest?draft=1");
+      if (!res.ok) {
+        if (editionStatus) editionStatus.textContent = "No draft edition found";
+        return;
+      }
+      latestEdition = await res.json();
+      const date = latestEdition?.date ?? "";
+      const status = latestEdition?.status ?? "";
+      const published = latestEdition?.published_at ?? null;
+
+      if (editionStatus) {
+        editionStatus.textContent = `Draft: ${date} — ${status}${published ? ` · published ${new Date(published).toLocaleDateString()}` : ""}`;
+      }
+
+      if (approveEditionBtn) approveEditionBtn.disabled = status !== "draft";
+      if (publishEditionBtn) publishEditionBtn.disabled = status !== "draft" || !!published;
+
+      if (approveEditionBtn) {
+        approveEditionBtn.onclick = async () => {
+          approveEditionBtn.disabled = true;
+          const res = await api("/api/admin/editorial/approve-edition", {
+            method: "POST",
+            body: JSON.stringify({ date }),
+          });
+          if (res.ok) {
+            if (editionStatus) editionStatus.textContent = "Edition drafts approved";
+            loadEdition();
+            loadQueue();
+          } else {
+            if (editionStatus) editionStatus.textContent = "Failed to approve edition";
+            approveEditionBtn.disabled = false;
+          }
+        };
+      }
+
+      if (publishEditionBtn) {
+        publishEditionBtn.onclick = async () => {
+          publishEditionBtn.disabled = true;
+          const res = await api(`/api/admin/editions/${encodeURIComponent(date)}/publish`, {
+            method: "POST",
+            body: JSON.stringify({ force: true }),
+          });
+          if (res.ok) {
+            if (editionStatus) editionStatus.textContent = "Edition published";
+            publishEditionBtn.disabled = true;
+            if (approveEditionBtn) approveEditionBtn.disabled = true;
+          } else {
+            if (editionStatus) editionStatus.textContent = "Failed to publish";
+            publishEditionBtn.disabled = false;
+          }
+        };
+      }
+    } catch (error) {
+      console.error("Failed to load edition", error);
+      if (editionStatus) editionStatus.textContent = "Error loading edition";
+    }
+  }
+
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", () => {
+      loadQueue();
+    });
+  }
+
+  const signoutBtn = document.getElementById("signout-btn");
+  if (signoutBtn) {
+    signoutBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      token = null;
+      location.reload();
+    });
+  }
+
+  function escapeHtml(text: string): string {
+    if (!text) return "";
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+
+<style>
+  .review-toolbar .button {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+  #queue-count {
+    font-size: 13px;
+    padding: 7px 10px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .review-card .why-box {
+    background: var(--accent-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+  .review-card .why-box strong {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 4px;
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--paper-raised);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+</style>
