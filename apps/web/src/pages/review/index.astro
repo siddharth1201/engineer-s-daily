@@ -1,11 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-
-const ADMIN_TOKEN_KEY = "ed:admin-token";
-
-const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
-// Note: localStorage isn't available in Astro's server-side render. The token
-// state is bootstrapped client-side below.
 ---
 
 <BaseLayout
@@ -16,7 +10,7 @@ const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
   <header class="masthead">
     <div class="masthead-meta">
       <span class="kicker" style="margin: 0;">Editorial review</span>
-      <span class="mono muted" id="token-status">{storedToken ? "Signed in" : "Sign in required"}</span>
+      <span class="mono muted" id="token-status">Loading…</span>
     </div>
     <h1>Editorial Review</h1>
     <p class="lede">
@@ -25,38 +19,37 @@ const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
     </p>
   </header>
 
-  {storedToken ? (
-    <>
-      <div id="review-app">
-        <div class="review-toolbar" style="margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-          <button class="button" id="refresh-btn" type="button">Refresh queue</button>
-          <span class="mono muted" id="queue-count">Loading…</span>
-          <a class="button secondary" href="#" id="signout-btn" style="margin-left: auto;">Sign out</a>
-        </div>
+  <!-- Review app and sign-in form are both rendered; client-side JS shows/hides based on token -->
+  <div id="review-app" style="display: none;">
+    <div class="review-toolbar" style="margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <button class="button" id="refresh-btn" type="button">Refresh queue</button>
+      <span class="mono muted" id="queue-count">Loading…</span>
+      <a class="button secondary" href="#" id="signout-btn" style="margin-left: auto;">Sign out</a>
+    </div>
 
-        <div id="review-empty" style="display: none;">
-          <div class="card flat" data-tone="slate" style="text-align: center; padding: 40px 20px;">
-            <p class="muted" style="font-size: 15px;">No pending editorial items. Everything is caught up.</p>
-          </div>
-        </div>
-
-        <div id="review-list"></div>
-
-        <div id="edition-actions" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
-          <h2 style="margin: 0 0 12px 0; font-size: 16px;">Publish today's edition</h2>
-          <p class="muted" style="font-size: 13px; margin-bottom: 12px;">
-            Approve all remaining editorial drafts and publish the latest edition. This is the final step before it
-            appears on the homepage.
-          </p>
-          <div style="display: flex; gap: 10px;">
-            <button class="button" id="approve-edition-btn" type="button" disabled>Approve edition drafts</button>
-            <button class="button" id="publish-edition-btn" type="button" disabled>Publish edition</button>
-            <span class="mono muted" id="edition-status"></span>
-          </div>
-        </div>
+    <div id="review-empty" style="display: none;">
+      <div class="card flat" data-tone="slate" style="text-align: center; padding: 40px 20px;">
+        <p class="muted" style="font-size: 15px;">No pending editorial items. Everything is caught up.</p>
       </div>
-    </>
-  ) : (
+    </div>
+
+    <div id="review-list"></div>
+
+    <div id="edition-actions" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line);">
+      <h2 style="margin: 0 0 12px 0; font-size: 16px;">Publish today's edition</h2>
+      <p class="muted" style="font-size: 13px; margin-bottom: 12px;">
+        Approve all remaining editorial drafts and publish the latest edition. This is the final step before it
+        appears on the homepage.
+      </p>
+      <div style="display: flex; gap: 10px;">
+        <button class="button" id="approve-edition-btn" type="button" disabled>Approve edition drafts</button>
+        <button class="button" id="publish-edition-btn" type="button" disabled>Publish edition</button>
+        <span class="mono muted" id="edition-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="token-form-wrap">
     <div class="card flat" data-tone="slate" style="max-width: 420px; margin: 32px auto;">
       <h2 style="margin-top: 0;">Sign in to review</h2>
       <p class="muted" style="font-size: 13px;">
@@ -71,13 +64,13 @@ const storedToken = localStorage.getItem(ADMIN_TOKEN_KEY);
           style="flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); font-family: var(--mono); font-size: 12px;"
           required
         />
-        <button class="button" type="button" id="token-submit">Sign in</button>
+        <button class="button" type="submit" id="token-submit">Sign in</button>
       </form>
       <p class="muted" style="font-size: 12px; margin-top: 8px;">
         The token is stored in <code>localStorage</code> only — never sent to anyone except your own worker API.
       </p>
     </div>
-  )}
+  </div>
 </BaseLayout>
 
 <script>
